@@ -19,6 +19,8 @@ log = logging.getLogger("crawl")
 MAX_AGE = {"intern": 200, "entry": 150, "mid": 100, "senior": 50, "lead": 35, "exec": 0}
 PER_COMPANY = {"intern": 120, "entry": 60, "mid": 45, "senior": 20, "lead": 8}
 MAX_JOBS = 40_000
+# Seconds per board, including its wait in the per-host queue. Too small, and slow hosts lose boards.
+BUDGET = 300
 
 
 def enrich_batch(rows: list[dict]) -> list[dict]:
@@ -54,7 +56,7 @@ async def crawl(limit_boards: int | None = None) -> tuple[list[dict], dict]:
 
             async def run(name: str, task) -> list[dict]:
                 try:
-                    rows = await asyncio.wait_for(task, 100)
+                    rows = await asyncio.wait_for(task, BUDGET)
                 except Exception as exc:
                     stats[name]["failed"] += 1
                     log.warning("source failed name=%s error=%s", name, type(exc).__name__)
