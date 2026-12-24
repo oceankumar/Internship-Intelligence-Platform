@@ -92,9 +92,15 @@ def test_one_company_cannot_fill_the_page(matcher, student):
 
 def test_gaps_only_suggest_missing_skills_in_the_field(matcher, student):
     p = person(matcher, student, countries=[])
-    gaps = skill_gaps(matcher.index, p, matcher.match(p, limit=1500)[0])
+    gaps = skill_gaps(matcher.index, p, matcher.rank(p)[0])
     assert gaps["pool"] > 0 and all(g["skill"] not in p.skills and g["learn"].startswith("https://") for g in gaps["learn"])
     assert not {"Manufacturing", "Accounting"} & {g["skill"] for g in gaps["learn"]}
+
+
+@pytest.mark.parametrize("prefs", [{"countries": []}, {"types": ["internship", "full-time"]}, {"titles": ["Data Analyst"], "countries": []}])
+def test_quick_count_agrees_with_the_full_ranking(matcher, student, prefs):
+    p = person(matcher, student, **prefs)
+    assert matcher.count(p, 64) == sum(r[2]["score"] >= 64 for r in matcher.rank(p)[0])
 
 
 def test_suggestions_are_different_from_each_other():

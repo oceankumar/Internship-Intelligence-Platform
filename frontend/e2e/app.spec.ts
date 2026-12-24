@@ -21,7 +21,7 @@ const noOverflow = async (page: Page) => expect(await page.evaluate(() => docume
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/status of (4\d\d|503)/.test(m.text())) errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !/status of (4\d\d|50[23])/.test(m.text())) errors.push(m.text()); });
   (page as Page & { errors?: string[] }).errors = errors;
 });
 test.afterEach(async ({ page }) => { expect((page as Page & { errors?: string[] }).errors).toEqual([]); });
@@ -95,6 +95,13 @@ test("a broken file explains itself and nothing is lost", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Résumé file").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 broken") });
   await expect(page.getByRole("alert").filter({ hasText: "PDF" })).toContainText("couldn't be read");
+});
+
+test("a server hiccup is retried without the visitor noticing", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/resume**", (route) => (++calls === 1 ? route.fulfill({ status: 502, json: { error: "nope" } }) : route.continue()));
+  await start(page);
+  expect(calls).toBe(2);
 });
 
 test("deleting data really clears the browser", async ({ page }) => {

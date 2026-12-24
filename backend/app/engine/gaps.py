@@ -12,8 +12,9 @@ from .taxonomy import LOW_SIGNAL, SKILLS, learn_url, transfer
 GOOD = 64
 
 
-def skill_gaps(index: Index, person: Person, results: list[dict]) -> dict:
+def skill_gaps(index: Index, person: Person, ranked: list[tuple]) -> dict:
     """Demand among relevant postings, and how many would become good matches with one more skill."""
+    results = [{"need": index.jobs[i]["need"], "score": detail["score"], "parts": detail["parts"]} for _, i, detail in ranked[:1500]]
     usable = [r for r in results if len(r["need"]) >= 2 and r["parts"]["level"] >= 40]
     # Read demand from the closest roles first; only widen when there are too few of them.
     for closeness in (95, 85, 70, 55):

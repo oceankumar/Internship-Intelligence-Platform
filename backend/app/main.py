@@ -24,7 +24,7 @@ from .engine.gaps import GOOD, skill_gaps
 from .engine.geo import COUNTRIES
 from .engine.index import TYPES
 from .engine.kit import build_kit
-from .engine.matcher import Person, make_person, public_job
+from .engine.matcher import Person, diversify, make_person, public_job
 from .engine.posting import dedupe_key, enrich
 from .engine.resume import MAX_CHARS, ResumeError, extract_text, parse_resume
 from .engine.review import review
@@ -266,8 +266,7 @@ def widen(matcher, body: MatchIn, current: int) -> list[dict]:
     for label, patch in ideas:
         changed = prefs.model_copy(update=patch)
         person = make_person(body.profile.model_dump(), changed.model_dump(), matcher.embedder)
-        results, _ = matcher.match(person, body.liked, body.hidden, 1500)
-        gain = sum(r["score"] >= GOOD for r in results) - current
+        gain = matcher.count(person, GOOD, body.liked, body.hidden) - current
         if gain > 0:
             out.append({"label": label, "patch": patch, "gain": gain})
     return sorted(out, key=lambda x: -x["gain"])
@@ -279,17 +278,19 @@ async def match(body: MatchIn):
     person, _ = await person_of(body)
 
     def work() -> dict:
-        ranked, stats = matcher.match(person, body.liked, body.hidden, 1500)
+        ranked, stats = matcher.rank(person, body.liked, body.hidden)
         # Past this point a role isn't worth anyone's time; keep a few so an odd search is never blank.
-        results = [r for r in ranked if r["score"] >= FLOOR][: body.limit] or ranked[:8]
-        good = sum(r["score"] >= GOOD for r in ranked)
+        ordered = diversify(ranked, matcher.index.jobs)
+        shown = [r for r in ordered if r[2]["score"] >= FLOOR][: body.limit] or ordered[:8]
+        results = [matcher.present(i, detail, person) for _, i, detail in shown]
+        good = sum(r[2]["score"] >= GOOD for r in ranked)
         gaps, scope = skill_gaps(matcher.index, person, ranked), "search"
         if gaps["pool"] < 60 and person.countries:
             # Too few local postings to read demand from, so look at the same roles everywhere.
             broad = make_person(body.profile.model_dump(), body.prefs.model_copy(update={"countries": [], "cities": [], "modes": []}).model_dump(), matcher.embedder)
             broad.home = None
-            gaps, scope = skill_gaps(matcher.index, broad, matcher.match(broad, limit=1500)[0]), "worldwide"
-        return {"jobs": results, "stats": stats | {"good": good, "strong": sum(r["verdict"] == "strong" for r in ranked), "built_at": matcher.index.info["built_at"]}, "gaps": gaps | {"scope": scope},
+            gaps, scope = skill_gaps(matcher.index, broad, matcher.rank(broad)[0]), "worldwide"
+        return {"jobs": results, "stats": stats | {"good": good, "strong": sum(r[2]["verdict"] == "strong" for r in ranked), "built_at": matcher.index.info["built_at"]}, "gaps": gaps | {"scope": scope},
                 "widen": widen(matcher, body, good) if good < 60 else [], "targets": [{"id": r, "name": ROLES[r].label} for r in sorted(person.targets, key=lambda r: -person.targets[r])[:4]]}
 
     return await asyncio.to_thread(work)

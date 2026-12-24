@@ -12,7 +12,7 @@ InternAI: a full-stack job-matching platform that scores a résumé against 26,0
 - Designed a hybrid ranking engine combining a 241-skill transfer graph, embeddings and BM25, with hard caps for experience, visa and location, so every score can be explained
 - Benchmarked three embedding models on 1,800 real postings and shipped a 7 MB int8 static model that outscored MiniLM on NDCG@20 (0.587 vs 0.561) at over 100x the throughput
 - Automated a six-hourly pipeline in GitHub Actions that reads 95,000+ postings in under three minutes, finds new company boards on its own, and publishes a versioned index
-- Covered it with 119 backend and 20 browser tests, including WCAG 2.1 AA checks on every page
+- Covered it with 122 backend and 22 browser tests, including WCAG 2.1 AA checks on every page
 
 ## Questions to expect
 

@@ -89,7 +89,7 @@ cd backend && .venv/bin/python -m pytest -q
 cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 ```
 
-119 backend tests, and 20 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
+122 backend tests, and 22 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
 
 ## Limits worth knowing
 
