@@ -7,7 +7,7 @@ const phone = (page: Page) => (page.viewportSize()?.width || 0) < 1024;
 
 async function start(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Résumé file").setInputFiles(resume);
+  await page.getByLabel("Resume file").setInputFiles(resume);
   await expect(page.getByRole("heading", { name: "Aarav, what are you looking for?" })).toBeVisible();
 }
 async function toMatches(page: Page) {
@@ -45,7 +45,7 @@ test("upload, confirm preferences, and read a match", async ({ page }) => {
   await expect(detail.getByText("Skills", { exact: true })).toBeHidden();
   await detail.getByText(/^How we got \d+%$/).click();
   await expect(detail.getByText("Skills", { exact: true })).toBeVisible();
-  await expect(detail.getByText(/This job matches your résumé \d+% out of 100%/)).toBeVisible();
+  await expect(detail.getByText(/This job matches your resume \d+% out of 100%/)).toBeVisible();
   // On desktop the page itself must not scroll: only the two panels do.
   if (!phone(page)) expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   await noOverflow(page);
@@ -78,7 +78,7 @@ test("dismiss a role and undo it", async ({ page }) => {
   if (phone(page)) await expect(page.locator(`[data-job="${id}"]`)).toHaveCount(1); else await expect(page.locator(`[data-job="${id}"]`)).toBeVisible();
 });
 
-test("application kit is built from the résumé", async ({ page }) => {
+test("application kit is built from the resume", async ({ page }) => {
   await toMatches(page);
   await page.locator("[data-job]").first().click();
   await page.getByRole("tab", { name: "Application kit" }).click();
@@ -96,9 +96,18 @@ test("check a pasted job", async ({ page }) => {
   await expect(result.getByText("AWS").first()).toBeVisible();
 });
 
+test("opens light even on a dark device, and remembers dark once chosen", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("a broken file explains itself and nothing is lost", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Résumé file").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 broken") });
+  await page.getByLabel("Resume file").setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 broken") });
   await expect(page.getByRole("alert").filter({ hasText: "PDF" })).toContainText("couldn't be read");
 });
 
@@ -114,14 +123,15 @@ test("deleting data really clears the browser", async ({ page }) => {
   await page.goto("/resume");
   await page.getByRole("button", { name: "Delete my data" }).click();
   await page.getByRole("button", { name: "Yes, delete everything" }).click();
-  await expect(page.getByRole("heading", { name: "See how your résumé reads" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload your resume" })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("internai.v4"))).not.toContain("Aarav");
 });
 
 for (const theme of ["light", "dark"] as const) {
   test(`every page is accessible in ${theme}`, async ({ page }) => {
     test.setTimeout(90_000);
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript((t) => localStorage.setItem("internai.theme", t), theme);
     await toMatches(page);
     for (const url of ["/matches", "/", "/check", "/tracker", "/resume", "/market", "/how-it-works"]) {
       if (url !== "/matches") await page.goto(url);

@@ -25,7 +25,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 export const post = <T,>(path: string, body: unknown, signal?: AbortSignal) =>
   api<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
 
-/** Only what matching needs leaves the browser: never the name, email, phone or full résumé text. */
+/** Only what matching needs leaves the browser: never the name, email, phone or full resume text. */
 export function slim(profile: Profile) {
   return {
     skills: profile.skills.map(({ name, strength }) => ({ name, strength })),

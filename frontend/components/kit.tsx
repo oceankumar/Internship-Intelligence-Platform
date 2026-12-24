@@ -31,12 +31,12 @@ export function KitPanel({ job, text }: { job: Match; text: string }) {
         <section><h3 className="text-[19px] font-bold">Fix before applying</h3><ul className="mt-3 grid gap-2">
           {kit.keywords.show_usage.length > 0 && <li>Show where you used {words(kit.keywords.show_usage, "hl")}.</li>}
           {kit.keywords.related.slice(0, 2).map((r) => <li key={r.skill}>They ask for <span className="hl hl-near">{r.skill}</span>. You have {r.via}, so mention it.</li>)}
-          {kit.keywords.missing.length > 0 && <li>Not on your résumé: {words(kit.keywords.missing, "hl-miss")}. Add only what&rsquo;s true.</li>}
+          {kit.keywords.missing.length > 0 && <li>Not on your resume: {words(kit.keywords.missing, "hl-miss")}. Add only what&rsquo;s true.</li>}
         </ul></section>
       )}
       <Draft title="Cover letter" value={letter} onChange={setLetter} rows={14} writer={<WriteButton task="letter" profile={profile} posting={posting} onText={setLetter} label="Rewrite with AI" />} />
       <details className="more"><summary>Short message to someone there</summary><div className="mt-3"><Draft title="Message" value={message} onChange={setMessage} rows={5} writer={<WriteButton task="message" profile={profile} posting={posting} onText={setMessage} label="Rewrite with AI" />} /></div></details>
-      <details className="more -mt-7"><summary>Likely interview questions</summary><ul className="mt-3 grid gap-3">{kit.questions.map((q) => <li key={q.question}>{q.question}{q.gap && <span className="text-ink-3"> Not on your résumé. {kit.prepare.find((p) => p.skill === q.skill) && <a className="link" href={kit.prepare.find((p) => p.skill === q.skill)!.learn} target="_blank" rel="noopener">Learn it</a>}</span>}</li>)}</ul></details>
+      <details className="more -mt-7"><summary>Likely interview questions</summary><ul className="mt-3 grid gap-3">{kit.questions.map((q) => <li key={q.question}>{q.question}{q.gap && <span className="text-ink-3"> Not on your resume. {kit.prepare.find((p) => p.skill === q.skill) && <a className="link" href={kit.prepare.find((p) => p.skill === q.skill)!.learn} target="_blank" rel="noopener">Learn it</a>}</span>}</li>)}</ul></details>
     </div>
   );
 }

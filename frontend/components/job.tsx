@@ -25,7 +25,7 @@ export function JobRow({ job, active, onOpen, isNew }: { job: Match; active: boo
   );
 }
 
-const NOTE = { have: "on your résumé", near: "you have something close", missing: "not on your résumé" };
+const NOTE = { have: "on your resume", near: "you have something close", missing: "not on your resume" };
 
 function run(text: string, from: number, marks: Mark[]): React.ReactNode[] {
   const out: React.ReactNode[] = [], to = from + text.length;
@@ -66,7 +66,7 @@ export function Fit({ job }: { job: Match }) {
   const groups: [string, string, string[], string][] = [["You have", "hl", job.have, "Nothing listed that you have"], ["Close", "hl hl-near", job.near.map((n) => n.skill), ""], ["Missing", "hl-miss", job.missing, ""]];
   return (
     <section aria-label="Why it fits">
-      <p className="mb-5 text-[17px]">This job matches your résumé <b className="font-bold">{job.score}% out of 100%</b>, which is {MEANING[job.verdict]}.</p>
+      <p className="mb-5 text-[17px]">This job matches your resume <b className="font-bold">{job.score}% out of 100%</b>, which is {MEANING[job.verdict]}.</p>
       <dl className="grid gap-y-3.5">
         {groups.filter(([, , items, empty]) => items.length || (empty && job.need.length)).map(([label, mark, items, empty]) => (
           <div key={label} className="grid grid-cols-[6.2rem_1fr] items-baseline gap-x-3 sm:grid-cols-[7rem_1fr]">

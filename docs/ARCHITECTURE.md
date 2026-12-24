@@ -15,7 +15,7 @@ frontend/components   one file per page, plus shared pieces
 
 ## A search, step by step
 
-1. **Parse.** The résumé becomes skills with a strength (1 listed, 2 used once, 3 used at work or repeatedly), dated experience, seniority, and up to 12 passages to embed.
+1. **Parse.** The resume becomes skills with a strength (1 listed, 2 used once, 3 used at work or repeatedly), dated experience, seniority, and up to 12 passages to embed.
 2. **Recall.** Over the whole index, vectorised with NumPy: role-family fit, best passage similarity, BM25 on the wanted titles, seniority and freshness. Hard constraints (type, country, setup) are a boolean mask. The best 2,600 go on.
 3. **Precision.** Each is scored out of 100: skills 34, role 28, similar work 16, level 13, location 9. Skills are weighted by rarity and position; related skills earn 40 to 55 percent credit. Years, visa, graduation year and PhD-only rules cap the total and add a caution.
 4. **Present.** An employer's third and later roles are pushed down slightly, saved and hidden roles nudge similar ones, and anything under 40 is dropped.

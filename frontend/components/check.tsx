@@ -14,7 +14,7 @@ export function CheckJob() {
   const { ready, profile, prefs } = useSaved();
   const [input, setInput] = useState(""), [title, setTitle] = useState(""), [company, setCompany] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState(""), [result, setResult] = useState<Result | null>(null);
   if (!ready) return null;
-  if (!profile) return <NeedResume title="Check any job" lead="Add your résumé first, then paste a posting." />;
+  if (!profile) return <NeedResume title="Check any job" lead="Found a job somewhere else? Paste it here and see how well it matches your resume, what’s missing, and what to fix before you apply. Upload your resume to start." />;
   const link = /^https?:\/\/\S+$/.test(input.trim());
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setError(""); setResult(null);
@@ -26,7 +26,7 @@ export function CheckJob() {
     } catch (e) { setError(e instanceof ApiError ? e.message : "That didn't work. Try again."); } finally { setBusy(false); }
   };
   return (
-    <Page title="Check any job" lead="Paste a posting from anywhere to see how it fits.">
+    <Page title="Check any job" lead="Found a job on LinkedIn, Internshala or in a group chat? Paste it here and see how well it matches your resume, what’s missing, and what to fix before you apply.">
       <form onSubmit={submit} className="grid gap-5">
         <textarea aria-label="Job description or link" placeholder="Job description, or a Greenhouse, Lever, Ashby or Keka link" className="field h-52 resize-y leading-relaxed" value={input} onChange={(e) => setInput(e.target.value)} />
         {!link && <details className="more"><summary>Add title and company</summary><div className="mt-4 grid gap-6 sm:grid-cols-2"><label className="font-semibold">Job title<input className="field font-normal" value={title} onChange={(e) => setTitle(e.target.value)} /></label><label className="font-semibold">Company<input className="field font-normal" value={company} onChange={(e) => setCompany(e.target.value)} /></label></div></details>}

@@ -1,7 +1,7 @@
 """Sentence embeddings with no API, no key and no GPU.
 
 A distilled static model (minishlab/potion-base-8M, MIT), quantised to int8 so it ships
-with the code at about 7 MB. Encoding is a table lookup and an average: a résumé takes well under a
+with the code at about 7 MB. Encoding is a table lookup and an average: a resume takes well under a
 millisecond, so live search results can be embedded inside a request.
 scripts/bench_embeddings.py has the comparison with MiniLM and BGE that led here.
 """

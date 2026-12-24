@@ -1,6 +1,6 @@
 # InternAI
 
-**Upload your résumé, say what you want, and see which open internships and jobs fit, with the reasons shown.**
+**Upload your resume, say what you want, and see which open internships and jobs fit, with the reasons shown.**
 
 [Live site](https://internai-xi.vercel.app) · [How it works](https://internai-xi.vercel.app/how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [Interview notes](docs/RESUME_NOTES.md)
 
@@ -12,21 +12,21 @@
 <details><summary>More screens</summary>
 
 ![Home page](docs/screenshots/home.png)
-![Résumé report in the dark theme](docs/screenshots/resume-dark.png)
+![Resume report in the dark theme](docs/screenshots/resume-dark.png)
 <img src="docs/screenshots/phone.png" alt="Matches on a phone" width="320">
 
 </details>
 
 ## What it does
 
-- **Reads your résumé** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
+- **Reads your resume** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
 - **Searches real openings:** more than 1,250 company job boards and 8 public feeds are crawled every six hours, and a live search checks the web while you wait.
 - **Ranks and explains:** every role gets a score out of 100, split into skills, role, similar work, level and location. The posting itself is marked up: yellow for what you have, blue for near misses, red for gaps.
-- **Says what to do next:** which skill would turn the most roles into good matches, which résumé bullets to lead with, a draft letter built from your own facts, and likely interview questions.
+- **Says what to do next:** which skill would turn the most roles into good matches, which resume bullets to lead with, a draft letter built from your own facts, and likely interview questions.
 - **Checks any job** you paste in, including a warning for wording common in scams.
 - **Tracks applications** on a board with notes and follow-up dates.
 
-It runs on free tiers with no database and no API keys. Your résumé is parsed in memory and never stored; everything personal stays in your browser.
+It runs on free tiers with no database and no API keys. Your resume is parsed in memory and never stored; everything personal stays in your browser.
 
 ## How it fits together
 
@@ -77,7 +77,7 @@ cd frontend && npm ci && npm run dev
 
 The API downloads the published index, or falls back to the small one in `backend/seed`. To build your own: `python -m app.ingest.build ../dist-index`, then start the API with `INDEX_DIR=../dist-index`.
 
-**Optional AI rewriting.** Set `GROQ_API_KEY` or `GEMINI_API_KEY` (both have free tiers) on the frontend to add "Rewrite with AI" buttons. Without one, letters and messages are assembled from facts in the résumé.
+**Optional AI rewriting.** Set `GROQ_API_KEY` or `GEMINI_API_KEY` (both have free tiers) on the frontend to add "Rewrite with AI" buttons. Without one, letters and messages are assembled from facts in the resume.
 
 ## Tests
 
@@ -89,7 +89,7 @@ cd backend && .venv/bin/python -m pytest -q
 cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 ```
 
-124 backend tests, and 22 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
+124 backend tests, and 24 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
 
 ## Limits worth knowing
 

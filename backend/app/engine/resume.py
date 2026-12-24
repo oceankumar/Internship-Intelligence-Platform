@@ -1,4 +1,4 @@
-"""Résumé understanding: file -> text -> structured, evidence-backed profile.
+"""Resume understanding: file -> text -> structured, evidence-backed profile.
 
 Nothing is written to disk or logged; the parsed profile goes back to the browser.
 """
@@ -36,7 +36,7 @@ def extract_text(data: bytes, filename: str = "") -> tuple[str, list[str], int]:
     except UnicodeDecodeError:
         text = data.decode("latin-1")
     if text and sum(c.isprintable() or c.isspace() for c in text) / len(text) < 0.9:
-        raise ResumeError("That file type isn't supported. Upload a PDF, DOCX or TXT résumé.")
+        raise ResumeError("That file type isn't supported. Upload a PDF, DOCX or TXT resume.")
     return text[:MAX_CHARS], [], 1
 
 
@@ -390,7 +390,7 @@ def parse_resume(text: str, links: list[str] | None = None, pages: int = 1) -> d
 
 
 def suggest_roles(skills: list[dict], experience: list[dict], projects: list[dict], sections: dict[str, list[str]]) -> list[dict]:
-    """Role families this résumé already supports, strongest first."""
+    """Role families this resume already supports, strongest first."""
     have = {s["name"]: s["strength"] for s in skills}
     votes: dict[str, float] = defaultdict(float)
     for i, item in enumerate(experience[:5]):
@@ -412,7 +412,7 @@ def suggest_roles(skills: list[dict], experience: list[dict], projects: list[dic
 
 
 def chunks(sections: dict, skills: list[dict], experience: list[dict], projects: list[dict]) -> list[dict]:
-    """Pieces of the résumé that get embedded, so a match can point at the one that earned it."""
+    """Pieces of the resume that get embedded, so a match can point at the one that earned it."""
     out = []
     top = [s["name"] for s in skills if s["name"] not in SOFT][:22]
     if top:

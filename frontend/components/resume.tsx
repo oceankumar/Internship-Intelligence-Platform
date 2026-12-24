@@ -17,11 +17,11 @@ export function ResumeReport() {
   const [replacing, setReplacing] = useState(false), [erase, setErase] = useState(false);
   useEffect(() => { if (ready && profile) run(); }, [ready, profile, prefs, run]);
   if (!ready) return null;
-  if (!profile) return <NeedResume title="See how your résumé reads" lead="A score, what to fix, and what to learn next." />;
-  if (replacing) return <Page title="Replace your résumé" actions={<button className="btn btn-quiet" onClick={() => setReplacing(false)}>Cancel</button>}><Upload onProfile={(p) => { setProfile(p); setPrefs(guessPrefs(p, emptyPrefs)); setReplacing(false); }} /></Page>;
+  if (!profile) return <NeedResume title="Upload your resume" lead="We’ll show you what to fix, how it scores, and which skills to learn next." />;
+  if (replacing) return <Page title="Replace your resume" actions={<button className="btn btn-quiet" onClick={() => setReplacing(false)}>Cancel</button>}><Upload onProfile={(p) => { setProfile(p); setPrefs(guessPrefs(p, emptyPrefs)); setReplacing(false); }} /></Page>;
   const { score, checks } = profile.review, fix = checks.filter((c) => c.status !== "pass"), passed = checks.filter((c) => c.status === "pass"), gaps = data?.gaps;
   return (
-    <Page title={fix.length ? `${plural(fix.length, "thing")} to fix` : "Your résumé reads well"} actions={<button className="btn btn-line" onClick={() => setReplacing(true)}>Replace résumé</button>} lead={<><span className="font-semibold text-ink"><span className={score >= 75 ? "hl" : ""}>{score}</span> out of 100</span>{profile.sample ? ", for the sample résumé" : ""}.</>}>
+    <Page title={fix.length ? `${plural(fix.length, "thing")} to fix` : "Your resume reads well"} actions={<button className="btn btn-line" onClick={() => setReplacing(true)}>Replace resume</button>} lead={<><span className="font-semibold text-ink"><span className={score >= 75 ? "hl" : ""}>{score}</span> out of 100</span>{profile.sample ? ", for the sample resume" : ""}.</>}>
       <div className="grid gap-16">
         <section aria-label="Findings">
           {fix.length > 0 && <ul className="grid gap-9">{fix.map((c) => <Finding key={c.id} check={c} profile={profile} />)}</ul>}
@@ -34,7 +34,7 @@ export function ResumeReport() {
           </> : <p className="mt-3 text-ink-2">You already cover what these roles ask for most.</p>}
         </section>
         <Skills profile={profile} />
-        <section className="border-t border-line pt-7"><p className="text-ink-2">{erase ? "This removes your résumé, preferences and tracker, and can’t be undone." : "Everything is kept in this browser."}</p>
+        <section className="border-t border-line pt-7"><p className="text-ink-2">{erase ? "This removes your resume, preferences and tracker, and can’t be undone." : "Everything is kept in this browser."}</p>
           <div className="mt-4 flex gap-2">{erase ? <><button className="btn btn-sm border-miss text-miss" onClick={() => { wipe(); setErase(false); }}>Yes, delete everything</button><button className="btn btn-quiet btn-sm" onClick={() => setErase(false)}>Cancel</button></> : <button className="btn btn-line btn-sm" onClick={() => setErase(true)}>Delete my data</button>}</div></section>
       </div>
     </Page>

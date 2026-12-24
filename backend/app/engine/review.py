@@ -1,4 +1,4 @@
-"""Résumé review: concrete, checkable findings, each tied to the line that caused it."""
+"""Resume review: concrete, checkable findings, each tied to the line that caused it."""
 
 from __future__ import annotations
 

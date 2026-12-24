@@ -7,7 +7,7 @@ import { hydrate } from "../lib/store";
 
 const NAV = [
   { href: "/matches", label: "Matches", icon: ListChecks }, { href: "/check", label: "Check a job", icon: ClipboardCheck },
-  { href: "/tracker", label: "Tracker", icon: KanbanSquare }, { href: "/resume", label: "Résumé", icon: FileText },
+  { href: "/tracker", label: "Tracker", icon: KanbanSquare }, { href: "/resume", label: "Resume", icon: FileText },
 ];
 
 function Theme() {
@@ -42,7 +42,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-[656px] border-t border-line pt-12">
           <p className="flex items-center justify-center gap-[0.3em] text-[21px] font-bold tracking-[-0.02em]">Made with <Heart size={19} fill="currentColor" className="text-miss" aria-label="love" role="img" /> by <a href="https://github.com/oceankumar" target="_blank" rel="noopener"><span className="hl">Ocean</span></a></p>
           <p className="mt-2 text-ink-3">For anyone tired of applying to jobs that never fit.</p>
-          <nav aria-label="Footer" className="mt-7 flex flex-wrap justify-center gap-x-6 gap-y-2">{[...NAV, { href: "/market", label: "Market" }, { href: "/how-it-works", label: "How it works" }].map(({ href, label }) => <Link key={href} href={href} className="text-ink-2 hover:text-ink">{label}</Link>)}</nav>
           <a href="https://github.com/oceankumar/Internship-Intelligence-Platform" target="_blank" rel="noopener" className="btn btn-line btn-sm mt-10"><Github size={16} />InternAI is open source</a>
         </div>
       </footer>

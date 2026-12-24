@@ -1,4 +1,4 @@
-"""InternAI API. Stateless: résumés are parsed in memory, returned, and forgotten."""
+"""InternAI API. Stateless: resumes are parsed in memory, returned, and forgotten."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ async def guard(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception as exc:
-        # The type only: exception text can carry résumé content.
+        # The type only: exception text can carry resume content.
         log.error("unhandled path=%s error=%s", path, type(exc).__name__)
         return fail(500, "Something went wrong on our side. Try again in a moment.")
     response.headers["Server-Timing"] = f"api;dur={(time.perf_counter() - started) * 1000:.0f}"
@@ -239,10 +239,10 @@ async def resume(request: Request, filename: Annotated[str, Query(max_length=200
     except TimeoutError:
         raise HTTPException(422, "That file took too long to read. Paste the text instead.") from None
     if len(text.split()) < 25:
-        raise HTTPException(422, "There isn't enough text here to work with. Upload a full résumé, or paste its text.")
+        raise HTTPException(422, "There isn't enough text here to work with. Upload a full resume, or paste its text.")
     profile = await asyncio.to_thread(parse_resume, text[:MAX_CHARS], links, pages)
     if not profile["skills"] and not profile["experience"] and not profile["education"]:
-        raise HTTPException(422, "This doesn't look like a résumé: no skills, experience or education were found.")
+        raise HTTPException(422, "This doesn't look like a resume: no skills, experience or education were found.")
     return profile | {"review": review(profile), "sample": False}
 
 

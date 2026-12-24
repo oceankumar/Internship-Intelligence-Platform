@@ -39,7 +39,7 @@ export function Matches() {
   const current = list.find((j) => j.id === open) || jobs.find((j) => j.id === open) || list[0];
 
   if (!ready) return <div className="mx-auto max-w-[1240px] px-5 pt-14 sm:px-8"><div className="skeleton h-10 w-72" /></div>;
-  if (!profile) return <NeedResume title="Start with your résumé" lead="Everything here is built from it." />;
+  if (!profile) return <NeedResume title="Start with your resume" lead="Everything here is built from it." />;
   if (editing) return <Page title="Edit your search"><PrefsForm profile={profile} prefs={prefs} onChange={setPrefs} /><button className="btn btn-ink mt-11 !min-h-[50px] !px-7 !text-[16px]" disabled={!prefs.titles.length} onClick={() => { setEditing(false); setOpen(null); window.scrollTo(0, 0); }}>Show matches</button></Page>;
 
   const openJob = (id: string) => { scroll.current = window.scrollY; setOpen(id); setShowing(true); if (window.innerWidth < 1024) window.scrollTo(0, 0); else document.getElementById("detail")?.scrollTo(0, 0); };
@@ -60,8 +60,8 @@ export function Matches() {
             <button className="btn btn-line btn-sm" onClick={() => setEditing(true)}><Pencil size={14} />Edit search</button>
           </div>
           <p className="mt-2 text-[16px] text-ink-2">{search}</p>
-          <p className="mt-1 text-[14px] text-ink-3" aria-live="polite">{data && <>{number(data.stats.scanned)} roles scored, updated {hoursAgo(data.stats.built_at)}. {live === "loading" ? <span className="inline-flex items-center gap-1.5"><Spinner size={12} />Searching live</span> : live === "done" ? (liveCount ? `${liveCount} more found live.` : "Nothing newer found live.") : live === "error" ? "Live search didn’t respond." : ""}</>}{profile.sample && " Using a sample résumé."}</p>
-          <p className="mt-4 rounded-xl bg-sunk px-4 py-3 text-[14.5px] leading-relaxed"><b className="font-semibold">What do the percentages mean?</b> How well each job fits your résumé, out of 100%. <span className="hl">78%+</span> is a strong match, <span className="hl hl-soft">64%+</span> is a good one.</p>
+          <p className="mt-1 text-[14px] text-ink-3" aria-live="polite">{data && <>{number(data.stats.scanned)} roles scored, updated {hoursAgo(data.stats.built_at)}. {live === "loading" ? <span className="inline-flex items-center gap-1.5"><Spinner size={12} />Searching live</span> : live === "done" ? (liveCount ? `${liveCount} more found live.` : "Nothing newer found live.") : live === "error" ? "Live search didn’t respond." : ""}</>}{profile.sample && " Using a sample resume."}</p>
+          <p className="mt-4 rounded-xl bg-sunk px-4 py-3 text-[14.5px] leading-relaxed"><b className="font-semibold">What do the percentages mean?</b> How well each job fits your resume, out of 100%. <span className="hl">78%+</span> is a strong match, <span className="hl hl-soft">64%+</span> is a good one.</p>
           {error && <div className="mt-5"><Notice tone="bad" action={<button className="btn btn-line" onClick={() => run(true)}>Try again</button>}>{error}</Notice></div>}
         </div>
         <div className="z-10 border-b border-line bg-paper px-5 pb-3.5 sm:px-8 lg:sticky lg:top-0 lg:px-3 lg:pt-2">

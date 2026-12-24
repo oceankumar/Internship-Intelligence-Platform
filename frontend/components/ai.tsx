@@ -7,7 +7,7 @@ import { Notice, Spinner } from "./ui";
 
 export const useWriter = () => useApi<{ available: boolean; name: string | null }>("ai").data;
 
-/** The résumé as the model sees it: work and skills, without contact details. */
+/** The resume as the model sees it: work and skills, without contact details. */
 export function resumeFacts(profile: Profile): string {
   const lines = [profile.contact.name && `Name: ${profile.contact.name}`, ...profile.education.map((e) => `Education: ${[e.degree, e.school, e.end_year].filter(Boolean).join(", ")}`),
     ...profile.experience.flatMap((e) => [`Experience: ${e.title}${e.org ? ` at ${e.org}` : ""} (${[e.start, e.end].filter(Boolean).join(" to ")})`, ...e.bullets.map((b) => `- ${b}`)]),

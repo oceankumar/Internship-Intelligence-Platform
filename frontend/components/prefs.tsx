@@ -4,7 +4,7 @@ import { MODES, SENIORITY, TYPES } from "../lib/format";
 import { useApi } from "../lib/hooks";
 import { TagInput, Toggles } from "./ui";
 
-/** Sensible starting preferences, read from the résumé. Everything stays editable. */
+/** Sensible starting preferences, read from the resume. Everything stays editable. */
 export function guessPrefs(profile: Profile, current: Prefs): Prefs {
   const titles = profile.suggested.filter((s) => s.score >= 0.45).slice(0, 2).map((s) => s.title);
   return {

@@ -52,7 +52,7 @@ def _intro(profile: dict) -> str:
 
 
 def _did(bullet: dict) -> str:
-    """Turn a résumé bullet into a first-person sentence, without changing what it claims."""
+    """Turn a resume bullet into a first-person sentence, without changing what it claims."""
     text = bullet["text"].rstrip(". ")
     first = text.split()[0] if text.split() else ""
     where = f"As {bullet['from']}" if bullet["kind"] == "experience" else f"In my {bullet['from']} project"
@@ -62,7 +62,7 @@ def _did(bullet: dict) -> str:
 
 
 def letter(profile: dict, job: dict, detail: dict, lead: list[dict]) -> str:
-    """A plain draft assembled only from facts in the résumé and the posting."""
+    """A plain draft assembled only from facts in the resume and the posting."""
     skills = [s for s in detail["have"] if s not in LOW_SIGNAL][:4]
     lines = [f"Dear {job['company']} team,", "", f"I'd like to apply for the {job['title']} role. {_intro(profile)}" + (f", and I've worked with {_join(skills)}." if skills else ".")]
     if lead:

@@ -30,7 +30,7 @@ def _prepare(rows: list[dict]) -> list[dict]:
 
 
 async def search(titles: list[str], types: list[str], countries: list[str]) -> list[dict]:
-    """Only the wanted title, job type and country leave this server; nothing from the résumé does."""
+    """Only the wanted title, job type and country leave this server; nothing from the resume does."""
     wanted = [re.sub(r"\b(intern(ship)?|trainee)\b", "", t, flags=re.I).strip() or t for t in titles[:3]]
     places = [COUNTRIES[c] for c in countries[:2] if c in COUNTRIES] or [""]
     kinds = {"internship": "Intern", "full-time": "Full Time", "part-time": "Part Time", "contract": "Contractor"}

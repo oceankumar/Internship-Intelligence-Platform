@@ -3,7 +3,7 @@
 Every posting in the index is scored against one person in two passes:
 
 1. Recall, vectorised over the whole index: role-family fit, embedding similarity
-   between résumé passages and postings, BM25 on the wanted titles, hard constraints.
+   between resume passages and postings, BM25 on the wanted titles, hard constraints.
 2. Precision on the best few thousand: requirement-by-requirement skill coverage with
    transfer credit, seniority, location, visa and graduation rules.
 
@@ -32,7 +32,7 @@ SEMANTIC_FLOOR, SEMANTIC_RANGE = 0.22, 0.52
 
 @dataclass(slots=True)
 class Person:
-    """What the matcher needs to know, distilled from the résumé and stated preferences."""
+    """What the matcher needs to know, distilled from the resume and stated preferences."""
 
     skills: dict[str, int]
     targets: dict[str, float]
@@ -181,7 +181,7 @@ def score_job(job: dict, person: Person, role_fit: float, semantic: float, weigh
         cautions.append("Says it does not sponsor visas")
     if job["grad"] and person.grad_year and person.grad_year not in job["grad"] and job["level"] in {"intern", "entry"} and abs(min(job["grad"], key=lambda y: abs(y - person.grad_year)) - person.grad_year) >= 1:
         ceiling = min(ceiling, 68)
-        cautions.append(f"Mentions graduating in {' or '.join(map(str, job['grad'][:3]))}; your résumé says {person.grad_year}")
+        cautions.append(f"Mentions graduating in {' or '.join(map(str, job['grad'][:3]))}; your resume says {person.grad_year}")
     if job["degrees"] == ["PhD"] and person.seniority in {"student", "entry"}:
         ceiling = min(ceiling, 55)
         cautions.append("Aimed at PhD candidates")
@@ -206,7 +206,7 @@ class Matcher:
 
     # -- semantic ------------------------------------------------------------------
     def semantic(self, vectors: np.ndarray, person: Person) -> tuple[np.ndarray, np.ndarray]:
-        """(0..1 similarity, index of the résumé passage that matched best) per posting."""
+        """(0..1 similarity, index of the resume passage that matched best) per posting."""
         if person.vectors is None or not len(person.vectors):
             return np.full(len(vectors), 0.5, dtype=np.float32), np.zeros(len(vectors), dtype=np.int32)
         sims = vectors @ person.vectors.T
@@ -330,7 +330,7 @@ def nearest_first(places: list[str], person: Person) -> list[str]:
 
 
 def proof(person: Person, vector: np.ndarray) -> dict | None:
-    """The piece of the résumé that best supports this application."""
+    """The piece of the resume that best supports this application."""
     if person.vectors is None:
         return None
     usable = [k for k, c in enumerate(person.chunks) if c["kind"] in {"experience", "project"}]
