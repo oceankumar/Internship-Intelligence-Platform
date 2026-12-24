@@ -1,7 +1,7 @@
 """Adapters for free, public, keyless job sources. Each yields plain raw records.
 
-Only documented public APIs and feeds are used. Hosts that rate-limit or challenge
-automated clients (The Muse, Workday) are deliberately not scraped.
+Public job-board APIs and feeds only, within each site's robots rules. Hosts that rate-limit or
+challenge automated clients (The Muse, Workday) are deliberately not scraped.
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ NAMES = {
     "octoenergy": "Octopus Energy", "brillio-2": "Brillio", "tri": "Toyota Research Institute", "ro": "Ro", "woven-by-toyota": "Woven by Toyota", "matchgroup": "Match Group", "jumpcloud": "JumpCloud",
     "kraken.com": "Kraken", "supabase": "Supabase", "deepl": "DeepL", "livekit": "LiveKit", "signoz": "SigNoz", "spotdraft": "SpotDraft", "rivianvw.tech": "Rivian & VW Group Tech", "coderabbit": "CodeRabbit",
     "crypto": "Crypto.com", "xsolla": "Xsolla", "cfsenergy": "Commonwealth Fusion Systems", "mistral.ai": "Mistral AI", "physicalintelligence": "Physical Intelligence", "motherduck": "MotherDuck", "lancedb": "LanceDB",
-    "thea.energy": "Thea Energy", "regal.ai": "Regal", "persona.ai": "Persona AI", "bis": "BIS", "pocketfm": "Pocket FM", "aledade": "Aledade", "gopuff": "Gopuff", "floqast": "FloQast", "sonarsource": "Sonar",
+    "weekdayworks": "Weekday", "stable-money1": "Stable Money", "paytmpayments": "Paytm Payments Services", "smart-working-solutions": "Smart Working", "merklescience": "Merkle Science", "ion": "ION", "aiprise": "AiPrise", "cynlr": "CynLr",
+    "humanarchive": "Human Archive", "airbound": "Airbound", "thea.energy": "Thea Energy", "regal.ai": "Regal", "persona.ai": "Persona AI", "bis": "BIS", "pocketfm": "Pocket FM", "aledade": "Aledade", "gopuff": "Gopuff", "floqast": "FloQast", "sonarsource": "Sonar",
 }
 
 
@@ -61,6 +62,7 @@ class Http:
         self.gates: dict[str, asyncio.Semaphore] = defaultdict(lambda: asyncio.Semaphore(per_host))
         self.gates["himalayas.app"] = asyncio.Semaphore(2)
         self.gates["api.smartrecruiters.com"] = asyncio.Semaphore(8)
+        self.gates["apply.workable.com"] = asyncio.Semaphore(2)
 
     async def get(self, url: str, **params) -> httpx.Response:
         async with self.gates[httpx.URL(url).host]:
@@ -149,6 +151,35 @@ async def smartrecruiters(http: Http, token: str) -> list[dict]:
 
     rows = await asyncio.gather(*(full(j) for j in list(found.values())[:120]), return_exceptions=True)
     return [r for r in rows if isinstance(r, dict)]
+
+
+async def keka(http: Http, token: str) -> list[dict]:
+    """Hiring system used by many Indian companies. Its robots.txt allows /careers/."""
+    base = f"https://{token}.keka.com/careers"
+    response = await http.get(f"{base}/api/jobs/default/active")
+    if "json" not in response.headers.get("content-type", ""):
+        raise httpx.HTTPError("not a Keka careers page")  # unknown tenants answer 200 with an HTML notice
+    jobs = response.json()
+    if not jobs:
+        return []
+    name = (await http.json(f"{base}/api/organization/default/careerportalinfo")).get("name") or pretty(token)
+    rows = []
+    for j in jobs:
+        places = j.get("jobLocations") or []
+        pay = j.get("salaryRange") or {}
+        period = {1: "hour", 3: "month", 4: "year"}.get(pay.get("salaryPeriod"))
+        years = re.match(r"\s*(\d{1,2})(?:\s*-\s*(\d{1,2}))?", j.get("experience") or "")
+        rows.append({"source": "keka", "board": token, "title": j["title"], "company": name, "url": f"{base}/jobdetails/{j['id']}", "locations": list(dict.fromkeys(", ".join(x for x in (p.get("city"), p.get("countryName")) if x) for p in places)),
+                     "countries": list(dict.fromkeys(p["countryCode"] for p in places if p.get("countryCode"))), "html": j.get("description") or "", "posted": stamp(j.get("publishedOn")),
+                     "years": (int(years.group(1)), int(years.group(2)) if years.group(2) else None) if years else None,
+                     "pay": {"min": pay["minimum"], "max": pay.get("maximum"), "currency": pay.get("currency") or "INR", "period": period} if period and pay.get("minimum") else None})
+    return rows
+
+
+async def workable(http: Http, token: str) -> list[dict]:
+    data = await http.json(f"https://apply.workable.com/api/v1/widget/accounts/{token}", details="true")
+    return [{"source": "workable", "board": token, "title": j["title"], "company": data.get("name") or pretty(token), "url": j["url"], "locations": [", ".join(x for x in (j.get("city"), j.get("country")) if x)], "html": j.get("description") or "",
+             "posted": stamp(j.get("published_on")), "mode": "remote" if j.get("telecommuting") else "", "type_hint": j.get("employment_type") or "", "level_hint": j.get("experience") or ""} for j in data.get("jobs", [])]
 
 
 # --- aggregators ----------------------------------------------------------------------
@@ -267,13 +298,14 @@ async def simplify(http: Http) -> list[dict]:
     return rows
 
 
-BOARD_ADAPTERS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "smartrecruiters": smartrecruiters}
+BOARD_ADAPTERS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "smartrecruiters": smartrecruiters, "keka": keka, "workable": workable}
 FEEDS = {"simplify": simplify, "himalayas": himalayas, "remotive": remotive, "remoteok": remoteok, "jobicy": jobicy, "arbeitnow": arbeitnow, "weworkremotely": weworkremotely, "hackernews": hackernews}
-LABELS = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters", "simplify": "Simplify tracker", "himalayas": "Himalayas", "remotive": "Remotive", "remoteok": "Remote OK", "jobicy": "Jobicy", "arbeitnow": "Arbeitnow", "weworkremotely": "We Work Remotely", "hackernews": "Hacker News"}
+LABELS = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "smartrecruiters": "SmartRecruiters", "keka": "Keka", "workable": "Workable", "simplify": "Simplify tracker", "himalayas": "Himalayas", "remotive": "Remotive", "remoteok": "Remote OK", "jobicy": "Jobicy", "arbeitnow": "Arbeitnow", "weworkremotely": "We Work Remotely", "hackernews": "Hacker News"}
 
 _TOKENS = {
     "greenhouse": re.compile(r"greenhouse\.io/(?:embed/job_app\?for=)?([\w-]+)/jobs"), "lever": re.compile(r"jobs\.lever\.co/([\w.-]+)/"),
     "ashby": re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)/"), "smartrecruiters": re.compile(r"jobs\.smartrecruiters\.com/([\w-]+)/"),
+    "keka": re.compile(r"//([\w-]+)\.keka\.com/careers"), "workable": re.compile(r"apply\.workable\.com/([\w-]+)/j/"),
 }
 
 

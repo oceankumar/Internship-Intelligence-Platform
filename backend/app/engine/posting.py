@@ -272,6 +272,7 @@ def clean_company(name: str) -> str:
     name = re.sub(r"\s+", " ", name).strip()
     name = re.sub(r"^(careers at|jobs at|join|work at)\s+", "", name, flags=re.I)
     name = re.sub(r"\s*[-–|(]?\s*\b(job board|careers?( page| site)?|early careers?( programs?)?|external|university( recruiting)?|campus|jobs|internships?)\)?$", "", name, flags=re.I)
+    name = re.sub(r",?\s*\b(pvt|private)\b\.?\s*\b(ltd|limited)\b\.?$", "", name, flags=re.I)
     return name.strip(" -–|,")[:80]
 
 
@@ -307,6 +308,8 @@ def enrich(raw: dict) -> dict | None:
         inferred = bool(codes)
     need, nice = split_skills(title, text)
     low, high = experience_years("\n".join(line for s, line in sections(text) if s not in {"company", "perks"}))
+    if low is None and raw.get("years"):
+        low, high = raw["years"]
     hint = raw.get("type_hint") or ""
     level = level_of(title, low, f"{raw.get('level_hint') or ''} {hint}")
     pay = raw.get("pay") or parse_pay(text)

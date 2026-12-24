@@ -72,7 +72,20 @@ def test_bad_rows_do_not_sink_a_board():
     assert len(enrich_batch([{"source": "x"}, rows()])) == 1
 
 
-@pytest.mark.parametrize("kind", ["greenhouse", "lever", "ashby", "smartrecruiters"])
+async def test_keka_reads_pay_years_and_place():
+    job = {"id": 7, "title": "Data Analyst Intern", "description": "<p>SQL</p>", "jobLocations": [{"city": "Pune", "countryCode": "IN", "countryName": "India"}], "experience": "0-1", "publishedOn": "2026-12-01T00:00:00Z", "salaryRange": {"minimum": 15000.0, "maximum": 20000.0, "currency": "INR", "salaryPeriod": 3}}
+    row = (await sources.keka(http({"jobs/default/active": [job], "careerportalinfo": {"name": "Acme Private Limited"}}), "acme"))[0]
+    record = enrich_batch([row])[0]
+    assert record["company"] == "Acme" and record["pay_label"] == "₹15k–20k / month" and record["years"] == 0 and record["countries"] == ["IN"] and record["url"].endswith("/careers/jobdetails/7")
+
+
+async def test_unknown_keka_tenant_is_an_error_not_an_empty_board():
+    page = httpx.Response(200, text="<title>Invalid Tenant</title>", headers={"content-type": "text/html"})
+    with pytest.raises(httpx.HTTPError):
+        await sources.keka(http({"keka": page}), "nobody")
+
+
+@pytest.mark.parametrize("kind", ["greenhouse", "lever", "ashby", "smartrecruiters", "keka"])
 def test_board_list_is_clean(kind):
     boards = sources.BOARDS[kind]
     assert len(boards) == len({b.lower() for b in boards}) > 50

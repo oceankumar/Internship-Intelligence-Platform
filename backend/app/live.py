@@ -12,7 +12,7 @@ import httpx
 
 from .engine.geo import COUNTRIES
 from .engine.posting import dedupe_key, enrich
-from .ingest.sources import USER_AGENT, Http, ashby, greenhouse, himalayas_search, lever
+from .ingest.sources import USER_AGENT, Http, ashby, greenhouse, himalayas_search, keka, lever
 
 log = logging.getLogger("live")
 _cache: dict[tuple, tuple[float, list[dict]]] = {}
@@ -68,7 +68,7 @@ async def search(titles: list[str], types: list[str], countries: list[str]) -> l
 
 _LINKS = [
     (greenhouse, re.compile(r"greenhouse\.io/(?:embed/job_app\?for=)?([\w-]+)/jobs/(\d+)")), (lever, re.compile(r"jobs\.(?:eu\.)?lever\.co/([\w.-]+)/([\w-]{20,})")),
-    (ashby, re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)/([\w-]{20,})")),
+    (ashby, re.compile(r"jobs\.ashbyhq\.com/([\w.%-]+)/([\w-]{20,})")), (keka, re.compile(r"^https://([\w-]+)\.keka\.com/careers/(?:jobdetails|applyjob)/(\d+)")),
 ]
 
 

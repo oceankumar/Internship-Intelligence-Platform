@@ -81,7 +81,7 @@ async def crawl(limit_boards: int | None = None) -> tuple[list[dict], dict]:
     return selected, {"sources": report, "seconds": round(time.time() - started), "raw": sum(c["seen"] for c in stats.values())}
 
 
-_RANK = {"greenhouse": 5, "lever": 5, "ashby": 5, "smartrecruiters": 5, "himalayas": 3, "hackernews": 3, "remotive": 2, "arbeitnow": 2, "weworkremotely": 2, "jobicy": 2, "remoteok": 1, "simplify": 0}
+_RANK = {"greenhouse": 5, "lever": 5, "ashby": 5, "smartrecruiters": 5, "keka": 5, "workable": 5, "himalayas": 3, "hackernews": 3, "remotive": 2, "arbeitnow": 2, "weworkremotely": 2, "jobicy": 2, "remoteok": 1, "simplify": 0}
 
 
 def bare_url(url: str) -> str:
