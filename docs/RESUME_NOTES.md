@@ -4,15 +4,15 @@ Figures were measured in December 2026. The index changes every six hours, so ch
 
 ## One line
 
-InternAI: a full-stack job-matching platform that scores a résumé against 24,000+ live roles and explains every point.
+InternAI: a full-stack job-matching platform that scores a résumé against 26,000+ live roles and explains every point.
 
 ## Résumé bullets
 
-- Built a résumé-to-job matching platform (Next.js, TypeScript, FastAPI) that scores 24,000+ live roles from 1,150+ company boards in roughly a second per search, with no database or paid API
+- Built a résumé-to-job matching platform (Next.js, TypeScript, FastAPI) that scores 26,000+ live roles from 1,250+ company boards in roughly a second per search, with no database or paid API
 - Designed a hybrid ranking engine combining a 241-skill transfer graph, embeddings and BM25, with hard caps for experience, visa and location, so every score can be explained
 - Benchmarked three embedding models on 1,800 real postings and shipped a 7 MB int8 static model that outscored MiniLM on NDCG@20 (0.587 vs 0.561) at over 100x the throughput
-- Automated a six-hourly pipeline in GitHub Actions that reads 85,000+ postings in under three minutes, finds new company boards on its own, and publishes a versioned index
-- Covered it with 115 backend and 20 browser tests, including WCAG 2.1 AA checks on every page
+- Automated a six-hourly pipeline in GitHub Actions that reads 95,000+ postings in under three minutes, finds new company boards on its own, and publishes a versioned index
+- Covered it with 119 backend and 20 browser tests, including WCAG 2.1 AA checks on every page
 
 ## Questions to expect
 
@@ -26,4 +26,6 @@ InternAI: a full-stack job-matching platform that scores a résumé against 24,0
 
 **What broke along the way?** "Internal Audit Manager" was listed as an internship, because a department name contained "intern". "Carmel, IN" is Indiana, not India. Stripping query strings from links merged hundreds of unrelated jobs into one. Each is now a regression test.
 
-**What would you do next?** Human-labelled evaluation, more boards in India, and email alerts, which would need accounts.
+**How did you improve coverage in India?** The first version listed 53 internships there. I found that many Indian companies hire through Keka, whose robots rules allow its careers pages, built an adapter with a fake-company control to rule out false matches, and got to 263.
+
+**What would you do next?** Human-labelled evaluation, and email alerts, which would need accounts.

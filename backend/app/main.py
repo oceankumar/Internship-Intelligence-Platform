@@ -358,7 +358,7 @@ async def check(body: CheckIn):
         except Exception:
             raise HTTPException(502, "That job board didn't answer. Paste the description instead.") from None
         if not job:
-            raise HTTPException(422, "Links work for Greenhouse, Lever and Ashby postings that are still open. For anything else, paste the description.")
+            raise HTTPException(422, "Links work for Greenhouse, Lever, Ashby and Keka postings that are still open. For anything else, paste the description.")
     else:
         if len(body.text.split()) < 30:
             raise HTTPException(422, "Paste the full job description, at least a few sentences.")

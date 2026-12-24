@@ -6,7 +6,7 @@ export const LEVELS: Record<string, string> = { intern: "Internship", entry: "En
 export const SENIORITY: Record<Seniority, string> = { student: "Student", entry: "New graduate", mid: "2–5 years", senior: "5+ years" };
 export const STAGES: Record<Stage, string> = { saved: "Saved", applied: "Applied", interview: "Interviewing", offer: "Offer", closed: "Closed" };
 export const VERDICTS: Record<Verdict, string> = { strong: "Strong match", good: "Good match", stretch: "Stretch", "long shot": "Long shot" };
-export const SOURCES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", simplify: "Simplify tracker", himalayas: "Himalayas", remotive: "Remotive", remoteok: "Remote OK", jobicy: "Jobicy", arbeitnow: "Arbeitnow", weworkremotely: "We Work Remotely", hackernews: "Hacker News", pasted: "Pasted by you" };
+export const SOURCES: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", keka: "Keka", workable: "Workable", simplify: "Simplify tracker", himalayas: "Himalayas", remotive: "Remotive", remoteok: "Remote OK", jobicy: "Jobicy", arbeitnow: "Arbeitnow", weworkremotely: "We Work Remotely", hackernews: "Hacker News", pasted: "Pasted by you" };
 
 export const number = (n: number) => n.toLocaleString("en-US");
 export const plural = (n: number, one: string, many = one + "s") => `${number(n)} ${n === 1 ? one : many}`;

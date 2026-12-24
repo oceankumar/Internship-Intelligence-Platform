@@ -49,4 +49,13 @@ def skill_gaps(index: Index, person: Person, results: list[dict]) -> dict:
         return (item["unlocks"] * 3 + item["jobs"] * item["lift"] / 4) * (2.5 if builds else 1)
 
     missing = sorted((i for i in items if not i["have"] and i["jobs"] >= 2 and i["category"] in field), key=lambda i: (-value(i), i["skill"]))
-    return {"pool": len(pool), "demand": items[:18], "learn": missing[:6]}
+    return {"pool": len(pool), "demand": items[:18], "learn": spread(missing)[:6]}
+
+
+def spread(ranked: list[dict]) -> list[dict]:
+    """C++, C and Rust open the same doors: suggest the best one, then something different."""
+    picked: list[dict] = []
+    for item in ranked:
+        if not any(transfer(p["skill"], item["skill"]) >= 0.4 for p in picked):
+            picked.append(item)
+    return picked

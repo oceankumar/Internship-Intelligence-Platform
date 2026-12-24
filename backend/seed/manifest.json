@@ -1,15 +1,106 @@
 {
   "version": 4,
-  "built_at": 1798118207,
+  "built_at": 1798122957,
   "files": {
     "core": "core.npz",
     "texts": "texts.bin"
   },
   "jobs": 2400,
-  "internships": 1339,
-  "companies": 962,
-  "countries": 77,
-  "raw": 0,
-  "seconds": 0,
-  "sources": {}
+  "internships": 1156,
+  "companies": 899,
+  "countries": 76,
+  "raw": 97508,
+  "seconds": 129,
+  "sources": {
+    "remotive": {
+      "ok": 1,
+      "seen": 12,
+      "kept": 11,
+      "listed": 10
+    },
+    "greenhouse": {
+      "ok": 493,
+      "seen": 49712,
+      "kept": 18270,
+      "listed": 10559
+    },
+    "ashby": {
+      "ok": 430,
+      "seen": 16807,
+      "kept": 7421,
+      "failed": 1,
+      "listed": 5817
+    },
+    "workable": {
+      "ok": 63,
+      "seen": 7022,
+      "kept": 3706,
+      "listed": 1149
+    },
+    "jobicy": {
+      "ok": 1,
+      "seen": 50,
+      "kept": 38,
+      "listed": 31
+    },
+    "keka": {
+      "ok": 75,
+      "seen": 1965,
+      "kept": 898,
+      "listed": 686
+    },
+    "remoteok": {
+      "ok": 1,
+      "seen": 100,
+      "kept": 74,
+      "listed": 57
+    },
+    "lever": {
+      "ok": 171,
+      "seen": 10326,
+      "kept": 2774,
+      "failed": 1,
+      "listed": 2191
+    },
+    "weworkremotely": {
+      "ok": 1,
+      "seen": 100,
+      "kept": 66,
+      "listed": 47
+    },
+    "hackernews": {
+      "ok": 1,
+      "seen": 130,
+      "kept": 118,
+      "listed": 117
+    },
+    "arbeitnow": {
+      "ok": 1,
+      "seen": 1500,
+      "kept": 697,
+      "listed": 541
+    },
+    "smartrecruiters": {
+      "ok": 105,
+      "seen": 1956,
+      "kept": 1007,
+      "listed": 854
+    },
+    "himalayas": {
+      "ok": 1,
+      "seen": 1279,
+      "kept": 987,
+      "listed": 838
+    },
+    "simplify": {
+      "ok": 1,
+      "seen": 6549,
+      "kept": 6148,
+      "listed": 4090
+    },
+    "discovery": {
+      "boards": 67,
+      "listed": 0
+    }
+  }
 }

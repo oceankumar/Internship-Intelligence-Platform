@@ -29,7 +29,7 @@ test.afterEach(async ({ page }) => { expect((page as Page & { errors?: string[] 
 test("upload, confirm preferences, and read a match", async ({ page }) => {
   await start(page);
   await expect(page.getByRole("button", { name: "Internship", exact: true })).toHaveAttribute("aria-pressed", "true");
-  const titles = page.getByRole("combobox", { name: "Job titles you want" });
+  const titles = page.getByRole("combobox", { name: "Job titles" });
   await titles.fill("machine"); await titles.press("Enter");
   await expect(page.getByRole("button", { name: "Remove Machine Learning Engineer" })).toBeVisible();
   await page.getByRole("button", { name: /Find my matches/ }).click();
@@ -39,7 +39,9 @@ test("upload, confirm preferences, and read a match", async ({ page }) => {
   expect(scores[0]).toBeGreaterThanOrEqual(scores[4]);
   await first.click();
   const detail = page.getByLabel("Selected job");
-  await expect(detail.getByRole("link", { name: /Apply on/ })).toHaveAttribute("href", /^https?:/);
+  await expect(detail.getByRole("link", { name: "Apply", exact: true })).toHaveAttribute("href", /^https?:/);
+  await expect(detail.getByText("Skills", { exact: true })).toBeHidden();
+  await detail.getByText(/^Why \d+\?$/).click();
   await expect(detail.getByText("Skills", { exact: true })).toBeVisible();
   await noOverflow(page);
 });
@@ -76,13 +78,13 @@ test("application kit is built from the résumé", async ({ page }) => {
   await page.locator("[data-job]").first().click();
   await page.getByRole("tab", { name: "Application kit" }).click();
   await expect(page.getByLabel("Cover letter")).toHaveValue(/Aarav Mehta/);
-  await expect(page.getByText("Move these bullets to the top")).toBeVisible();
+  await expect(page.getByText("Lead with these")).toBeVisible();
 });
 
 test("check a pasted job", async ({ page }) => {
   await toMatches(page);
   await page.goto("/check");
-  await page.getByLabel(/Job description/).fill("Backend intern in Bengaluru. Requirements: strong Python and SQL, experience with FastAPI, Docker, Kubernetes and AWS. You will build REST APIs with the team every day. Stipend: INR 30,000 per month.");
+  await page.getByLabel("Job description or link").fill("Backend intern in Bengaluru. Requirements: strong Python and SQL, experience with FastAPI, Docker, Kubernetes and AWS. You will build REST APIs with the team every day. Stipend: INR 30,000 per month.");
   await page.getByRole("button", { name: "Check the fit" }).click();
   const result = page.locator("#result");
   await expect(result.getByText("₹30k / month")).toBeVisible();
@@ -113,6 +115,7 @@ for (const theme of ["light", "dark"] as const) {
       if (url !== "/matches") await page.goto(url);
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(400);
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
       const found = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(found.violations.map((v) => `${url} ${v.id}: ${v.nodes.slice(0, 2).map((n) => n.html.slice(0, 140)).join(" | ")}`)).toEqual([]);
       await noOverflow(page);

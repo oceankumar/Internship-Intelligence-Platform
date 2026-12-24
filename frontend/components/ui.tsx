@@ -8,7 +8,7 @@ export const Spinner = ({ size = 16 }: { size?: number }) => <LoaderCircle size=
 
 export function Notice({ children, tone = "plain", action }: { children: React.ReactNode; tone?: "plain" | "bad"; action?: React.ReactNode }) {
   return (
-    <div role={tone === "bad" ? "alert" : "status"} className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border px-4 py-3 text-[14.5px] ${tone === "bad" ? "border-miss/40 bg-miss-soft" : "border-line bg-sheet"}`}>
+    <div role={tone === "bad" ? "alert" : "status"} className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-4 py-3 text-[14.5px] ${tone === "bad" ? "bg-miss-soft" : "bg-sunk"}`}>
       <div className="min-w-0 flex-1">{children}</div>{action}
     </div>
   );
@@ -17,7 +17,7 @@ export function Notice({ children, tone = "plain", action }: { children: React.R
 export function Toggles<T extends string>({ label, options, value, onChange, hideLabel }: { label: string; options: [T, string][]; value: T[]; onChange: (v: T[]) => void; hideLabel?: boolean }) {
   return (
     <fieldset>
-      <legend className={hideLabel ? "sr-only" : "mb-2 text-[14px] font-semibold"}>{label}</legend>
+      <legend className={hideLabel ? "sr-only" : "mb-2.5 font-semibold"}>{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map(([id, text]) => (
           <button key={id} type="button" className="chip" aria-pressed={value.includes(id)} onClick={() => onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id])}>{text}</button>
@@ -43,15 +43,15 @@ export function TagInput({ label, value, onChange, options, placeholder, free, m
   const ideas = (suggestions || []).filter((s) => !taken.has(s.toLowerCase())).slice(0, 5);
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[14px] font-semibold">{label}</label>
-      <div className="field relative flex flex-wrap items-center gap-1.5 !px-2 !py-1.5 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-pen" onClick={() => input.current?.focus()}>
+      <label htmlFor={id} className="mb-1.5 block font-semibold">{label}</label>
+      <div className="field relative flex flex-wrap items-center gap-1.5 !py-1.5" onClick={() => input.current?.focus()}>
         {value.map((v) => (
-          <span key={v} className="inline-flex items-center gap-1 rounded-md bg-sunk py-1 pl-2.5 pr-1 text-[14px] font-medium">
+          <span key={v} className="inline-flex items-center gap-1 rounded-full bg-sunk py-1 pl-3 pr-1.5 text-[15px] font-medium">
             {v}<button type="button" className="rounded p-0.5 text-ink-3 hover:text-ink" aria-label={`Remove ${v}`} onClick={(e) => { e.stopPropagation(); onChange(value.filter((x) => x !== v)); }}><X size={14} /></button>
           </span>
         ))}
         <input ref={input} id={id} role="combobox" aria-expanded={open && list.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list" aria-activedescendant={open && list.length ? `${id}-${active}` : undefined}
-          className="min-w-[9rem] flex-1 bg-transparent px-1.5 py-1 outline-none placeholder:text-ink-3 focus-visible:outline-none" value={text} autoComplete="off" placeholder={value.length ? (value.length < max ? "Add another" : "") : placeholder} disabled={value.length >= max}
+          className="min-w-[9rem] flex-1 bg-transparent py-1 outline-none placeholder:text-ink-3 focus-visible:outline-none" value={text} autoComplete="off" placeholder={value.length ? (value.length < max ? "Add another" : "") : placeholder} disabled={value.length >= max}
           onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => { setOpen(false); }, 130)}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, list.length - 1)); }
@@ -61,7 +61,7 @@ export function TagInput({ label, value, onChange, options, placeholder, free, m
             else if (e.key === "Escape") setOpen(false);
           }} />
         {open && list.length > 0 && (
-          <ul id={`${id}-list`} role="listbox" className="sheet absolute inset-x-0 top-[calc(100%+6px)] z-20 max-h-72 overflow-auto p-1 shadow-sheet">
+          <ul id={`${id}-list`} role="listbox" className="pop absolute inset-x-0 top-[calc(100%+6px)] z-20 max-h-72 overflow-auto p-1">
             {list.map((item, i) => (
               <li key={item} id={`${id}-${i}`} role="option" aria-selected={i === active} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 aria-selected:bg-sunk" onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); add(item); }}>
                 {!found.includes(item) && <Plus size={14} className="text-ink-3" />}{found.includes(item) ? item : `Use “${item}”`}
@@ -72,10 +72,7 @@ export function TagInput({ label, value, onChange, options, placeholder, free, m
       </div>
       {hint && <p className="mt-1.5 text-[13.5px] text-ink-3">{hint}</p>}
       {ideas.length > 0 && value.length < max && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[13.5px]">
-          <span className="text-ink-3">From your résumé:</span>
-          {ideas.map((s) => <button key={s} type="button" className="inline-flex items-center gap-1 rounded-md border border-dashed border-line-2 px-2 py-0.5 font-medium text-ink-2 hover:border-ink-3 hover:text-ink" onClick={() => add(s)}><Plus size={12} />{s}</button>)}
-        </div>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">{ideas.slice(0, 3).map((i) => <button key={i} type="button" className="inline-flex min-h-7 items-center gap-1 text-ink-3 hover:text-ink" onClick={() => add(i)}><Plus size={13} />{i}</button>)}</p>
       )}
     </div>
   );
@@ -84,7 +81,7 @@ export function TagInput({ label, value, onChange, options, placeholder, free, m
 export function Score({ value, verdict, size = "md" }: { value: number; verdict: Verdict; size?: "md" | "lg" }) {
   const marked = verdict === "strong" ? "hl" : verdict === "good" ? "hl hl-soft" : "";
   return (
-    <span className={`font-bold tabular-nums leading-none ${size === "lg" ? "text-[44px] tracking-tight" : "text-[21px]"} ${verdict === "long shot" ? "text-ink-3" : ""}`} title={`${VERDICTS[verdict]}: ${value} out of 100`}>
+    <span className={`font-bold tabular-nums leading-none ${size === "lg" ? "text-[46px] tracking-tight" : "text-[20px]"} ${verdict === "long shot" ? "text-ink-3" : ""}`} title={`${VERDICTS[verdict]}: ${value} out of 100`}>
       <span className={marked}>{value}</span><span className="sr-only"> out of 100, {VERDICTS[verdict]}</span>
     </span>
   );
@@ -102,15 +99,15 @@ export function Meter({ label, value, note, tone = "bar" }: { label: string; val
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(false), 1600); return () => clearTimeout(t); }, [done]);
-  return <button type="button" className="btn btn-line !min-h-[34px] !px-3 !text-[13.5px]" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}><span aria-live="polite">{done ? "Copied" : label}</span></button>;
+  return <button type="button" className="btn btn-line !min-h-[34px] !px-3.5 !text-[13.5px]" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}><span aria-live="polite">{done ? "Copied" : label}</span></button>;
 }
 
-export function Page({ title, lead, children, actions, narrow }: { title: string; lead?: React.ReactNode; children: React.ReactNode; actions?: React.ReactNode; narrow?: boolean }) {
+export function Page({ title, lead, children, actions, wide }: { title: string; lead?: React.ReactNode; children: React.ReactNode; actions?: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={`mx-auto px-4 py-8 sm:px-6 sm:py-10 ${narrow ? "max-w-[860px]" : "max-w-[1120px]"}`}>
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-[62ch]"><h1 className="text-[30px] font-bold leading-tight sm:text-[34px]">{title}</h1>{lead && <p className="mt-2 text-[16px] text-ink-2">{lead}</p>}</div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    <div className={`mx-auto px-5 pb-4 pt-8 sm:px-8 sm:pt-14 ${wide ? "max-w-[1240px]" : "max-w-[720px]"}`}>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div><h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[40px]">{title}</h1>{lead && <p className="mt-2.5 text-[17px] text-ink-2">{lead}</p>}</div>
+        {actions && <div className="-mx-2 flex flex-wrap gap-1">{actions}</div>}
       </div>
       {children}
     </div>
