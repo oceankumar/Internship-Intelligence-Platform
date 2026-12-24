@@ -66,3 +66,11 @@ def test_short_requirement_lines_are_not_headings():
 
 def test_senior_product_manager_is_senior():
     assert level_of("Senior Product Manager", None) == "senior"
+
+
+@pytest.mark.parametrize("title, hint, kind", [
+    ("Internal Audit Manager", "Internal Audit", "full-time"), ("Sr. Supplier Development Engineer", "International Internship Programs", "full-time"), ("Software Engineer", "Internship", "internship"),
+    ("Product Manager", "Intern", "internship"), ("International Sales Executive", "", "full-time"), ("Marketing Intern", "Full-time", "internship"),
+])
+def test_internal_is_not_intern(title, hint, kind):
+    assert enrich(RAW | {"title": title, "type_hint": hint, "text": "You will work with the team on our product. " * 9})["type"] == kind

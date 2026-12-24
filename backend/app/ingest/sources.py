@@ -91,7 +91,7 @@ async def greenhouse(http: Http, token: str) -> list[dict]:
         place = (j.get("location") or {}).get("name") or ""
         rows.append({"source": "greenhouse", "board": token, "title": j["title"], "company": j.get("company_name") or pretty(token), "url": j["absolute_url"],
                      "locations": re.split(r"\s*[;|•]\s*|\s+or\s+", place), "html": html.unescape(j.get("content") or ""), "posted": stamp(j.get("first_published") or j.get("updated_at")),
-                     "deadline": stamp(j.get("application_deadline")), "type_hint": " ".join(d.get("name") or "" for d in (j.get("departments") or [])[:1] if re.search("intern|university|campus", d.get("name") or "", re.I))})
+                     "deadline": stamp(j.get("application_deadline")), "type_hint": " ".join(d.get("name") or "" for d in (j.get("departments") or [])[:1] if re.search(r"\binterns?(hips?)?\b", d.get("name") or "", re.I))})
     return rows
 
 

@@ -131,7 +131,9 @@ _NOT_LEAD = re.compile(r"(product|account|project|program|community|social media
 
 
 def level_of(title: str, years: float | None, hint: str = "") -> str:
-    if _INTERN.search(title) or "intern" in hint.lower():
+    # A board's own label only counts when the title doesn't contradict it. "Internal Audit" is not an intern.
+    senior = any(name != "entry" and p.search(title) for name, p in _LEVELS) and not _NOT_LEAD.search(title)
+    if _INTERN.search(title) or (_INTERN.search(hint) and not senior):
         return "intern"
     for name, pattern in _LEVELS:
         if pattern.search(title):
@@ -152,8 +154,6 @@ def level_of(title: str, years: float | None, hint: str = "") -> str:
 
 def job_type(title: str, hint: str = "") -> str:
     blob = f"{title} {hint}".lower()
-    if _INTERN.search(blob):
-        return "internship"
     if re.search(r"\bpart[ -]?time\b", blob):
         return "part-time"
     if re.search(r"\b(contract(or)?|freelance|temporary|fixed[ -]term|temp|consultant contract)\b", blob):
