@@ -1,0 +1,7 @@
+backend/data
+backend/.venv
+backend/tests
+backend/scripts
+frontend/e2e
+docs
+*.log

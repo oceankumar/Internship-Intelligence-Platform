@@ -1,112 +1,101 @@
 # InternAI
 
-**Internship Intelligence Platform**
+**Upload your résumé, say what you want, and see which open internships and jobs fit, with the reasons shown.**
 
-A full-stack platform for discovering, evaluating and tracking internships. Multi-source ingestion, explainable candidate ranking, eligibility checks and listing-risk analysis. Numerical ranking is deterministic; LLM-assisted classification is optional.
+[Live site](https://internai-xi.vercel.app) · [How it works](https://internai-xi.vercel.app/how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [Interview notes](docs/RESUME_NOTES.md)
 
-[Live demo](https://internai-xi.vercel.app) · [Current status](docs/CURRENT_STATUS.md) · [Architecture](ARCHITECTURE.md) · [Resume/interview guide](docs/RESUME_PROJECT.md)
+[![CI](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/ci.yml)
+[![Job index](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/index.yml/badge.svg)](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/index.yml)
 
-[![Reliability checks](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/reliability.yml/badge.svg?branch=main)](https://github.com/oceankumar/Internship-Intelligence-Platform/actions/workflows/reliability.yml)
+![Matches page: ranked roles on the left, a posting with matching skills highlighted on the right](docs/screenshots/matches.png)
 
-The public demo is read-only: a timestamped snapshot of real public listings and a generic candidate profile, not private resumes or fabricated jobs. Deployment verification is recorded in Current Status; a link alone is not evidence of a working deployment.
+<details><summary>More screens</summary>
 
-![InternAI dashboard](docs/screenshots/overview-1440.png)
+![Home page](docs/screenshots/home.png)
+![Résumé report in the dark theme](docs/screenshots/resume-dark.png)
+<img src="docs/screenshots/phone.png" alt="Matches on a phone" width="320">
 
-## Features
+</details>
 
-- Public RemoteOK/YC feeds, Simplify/GitHub trackers and Greenhouse boards. Program catalogs are separate, not open internship inventory.
-- Metadata normalization and conservative source-ID, URL and requisition-aware deduplication.
-- Explainable candidate fit, skill gaps, evidence completeness, geography, eligibility and preference alignment.
-- Company identity evidence separated from listing risk, with high-risk quarantine.
-- Search, filtering, unit-aware pay sorting, private tracking, saved searches and corrections; CSV/XLSX export.
-- Independent provider health, useful yield and discovery history. Fetch success does not imply useful supply.
+## What it does
 
-## Architecture
+- **Reads your résumé** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
+- **Searches real openings:** more than 1,150 company job boards and 8 public feeds are crawled every six hours, and a live search checks the web while you wait.
+- **Ranks and explains:** every role gets a score out of 100, split into skills, role, similar work, level and location. The posting itself is marked up: yellow for what you have, blue for near misses, red for gaps.
+- **Says what to do next:** which skill would turn the most roles into good matches, which résumé bullets to lead with, a draft letter built from your own facts, and likely interview questions.
+- **Checks any job** you paste in, including a warning for wording common in scams.
+- **Tracks applications** on a board with notes and follow-up dates.
+
+It runs on free tiers with no database and no API keys. Your résumé is parsed in memory and never stored; everything personal stays in your browser.
+
+## How it fits together
 
 ```mermaid
-flowchart TD
-  Sources[Public feeds / trackers / ATS boards] --> Adapters[Bounded provider adapters]
-  Adapters --> Normalize[Normalization and extraction]
-  Normalize -. optional .-> LLM[Schema-validated classification]
-  LLM -. evidence-checked .-> Normalize
-  Normalize --> Pipeline[Dedupe / listing risk / eligibility / deterministic ranking]
-  Pipeline --> Store[Private workspace: Supabase or local development JSON]
-  Snapshot[Sanitized public snapshot] --> API[FastAPI]
-  Store --> API
-  API --> Binding[Private Vercel service binding]
-  Binding --> Next[Next.js same-origin proxy]
-  Next --> Browser[Recruiter demo / private workspace]
+flowchart LR
+  subgraph Every six hours, GitHub Actions
+    B[Greenhouse, Lever, Ashby,<br/>SmartRecruiters boards] --> E
+    F[Himalayas, Simplify, Remotive,<br/>HN and other feeds] --> E
+    E[Enrich: skills, pay, years,<br/>visa, location] --> D[Merge duplicates] --> I[Embed and index]
+  end
+  I -->|versioned files| R[(GitHub release)]
+  R -->|loaded into memory| A[FastAPI on Vercel]
+  L[Live web search] --> A
+  A <--> N[Next.js]
+  N <--> S[(Browser storage)]
 ```
 
-The production demo reads an immutable snapshot, **not writable ephemeral filesystem storage**. Writable production requires Supabase. No daily crawler is installed without durable storage.
+| Part | Choice | Why |
+|---|---|---|
+| Storage | A release asset holding int8 vectors, BM25 postings and metadata; descriptions are read by HTTP byte range | No database to pay for or wake up. The whole index is scored for every search |
+| Embeddings | [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), quantised to a 7 MB file | No GPU, no key, and quick enough to embed live results inside a request |
+| Ranking | Fixed formula, no language model | Same input, same score, and every point can be explained |
+| Personal data | `localStorage` only | No accounts, nothing to leak |
 
-## Stack
+### Choosing the embedding model
 
-| Layer | Technology |
-|---|---|
-| Frontend | Next.js 15, React 19, TypeScript, Lucide |
-| Backend | Python, FastAPI, Pydantic, httpx |
-| Data | PostgreSQL/Supabase adapter, local JSON development adapter, immutable snapshot |
-| Intelligence | Deterministic ranking, eligibility, listing risk, optional LLM classifier |
-| Infrastructure | Vercel Services, GitHub Actions |
-| Tests | Pytest, Playwright, PGlite migration checks, ESLint, TypeScript |
+Weak-label retrieval test on 1,800 real postings across 45 role families, titles withheld ([script](backend/scripts/bench_embeddings.py)):
 
-## Local Setup
+| Model | NDCG@20 | P@20 | Postings/s (laptop CPU) |
+|---|---|---|---|
+| all-MiniLM-L6-v2 (int8 ONNX) | 0.561 | 0.474 | 39 |
+| **potion-base-8M (int8, shipped)** | **0.587** | **0.492** | **10,000+** |
+| bge-small-en-v1.5 (int8 ONNX) | 0.620 | 0.541 | 30 |
 
-Requires Node.js 22+ and Python 3.12+. Use `.env.example` for settings. Never commit secrets.
+The three models were timed while running side by side, so read the speeds as orders of magnitude. BGE ranks a little better, but it is hundreds of times slower and needs a much larger runtime; similarity is only 16 of the 100 points. Labels come from title rules, not people, so this compares models with each other and is not a measure of match quality.
+
+## Run it locally
+
+Needs Python 3.12+ and Node 22+.
 
 ```bash
-cd backend
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m uvicorn app.main:app --port 8000
 ```
-
-In another terminal:
 
 ```bash
-cd frontend
-npm ci
-npm run dev -- --hostname 127.0.0.1
+cd frontend && npm ci && npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. To use the isolated public snapshot locally, set `PUBLIC_DEMO_MODE=true` for both services. Remote private workspaces require the existing password, host/origin and backend-token protections.
+The API downloads the published index, or falls back to the small one in `backend/seed`. To build your own: `python -m app.ingest.build ../dist-index`, then start the API with `INDEX_DIR=../dist-index`.
+
+**Optional AI rewriting.** Set `GROQ_API_KEY` or `GEMINI_API_KEY` (both have free tiers) on the frontend to add "Rewrite with AI" buttons. Without one, letters and messages are assembled from facts in the résumé.
 
 ## Tests
 
 ```bash
-cd backend
-.venv/bin/python -m pytest -q
+cd backend && .venv/bin/python -m pytest -q
 ```
 
 ```bash
-cd frontend
-npm ci
-npm run lint
-npm run typecheck
-npm run build
-node scripts/test-migration.mjs
-node --experimental-strip-types scripts/service-check.mjs
-npx playwright install chromium
-node scripts/product-smoke.mjs
+cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 ```
 
-The isolated smoke harness verifies private and read-only demo workflows at 1440px/390px and terminates all test-server process groups. It does not edit owner data. Release coverage expanded from 95 to **112 backend tests**.
+115 backend tests, and 20 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
 
-## Deployment
+## Limits worth knowing
 
-Root `vercel.json` declares Next.js and FastAPI services. Only frontend receives public ingress. Runtime `BACKEND_URL` takes precedence over local `API_BASE_URL`; `API_TOKEN` authenticates internal calls. Middleware uses Node, not Edge.
+- Only employers with public boards are covered. LinkedIn, Internshala and Workday have no open feed, so the site links to them instead of copying them.
+- Coverage leans towards technology companies and the United States. India is included but smaller, which is why live search and "Loosen the search" exist.
+- A score describes fit on paper. It has not been validated against hiring outcomes.
+- GitHub pauses scheduled workflows after 60 days without a commit. If that happens, re-enable **Refresh job index** in the Actions tab. The site shows when the index was last refreshed.
 
-Server-only configuration: `APP_ENV=production`, `PUBLIC_DEMO_MODE=true`, generated `API_TOKEN`, appropriate backend host policy. Frontend accepts exact Vercel-generated deployment/production/branch hosts. No service-role key enters browser code.
-
-Writable production needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, hosted backup and careful base-schema/V2/V3 migration/RLS/RPC verification before enabling writes. Local SQL tests do not certify hosted persistence.
-
-[Vercel Services](https://vercel.com/docs/services) · [Private bindings](https://vercel.com/docs/services/bindings) · [Deployment guide](docs/DEPLOYMENT.md)
-
-## Honest Evidence
-
-The October 5, 2026 IST bounded probe returned 68 candidates, accepted 67 including seven catalogs and produced 66 unique records / 59 active-looking internship leads. Fifteen had pay evidence, two were remote and one was explicitly India-compatible. These are snapshot counts, **not daily throughput, matching accuracy or guaranteed openings**.
-
-Hosted Supabase persistence and live LLM quality are not verified. Daily discovery is not installed for the immutable demo. Thin descriptions, seasonal tracker maintenance, foreign-location restrictions and incomplete compensation remain limitations. Multi-user SaaS and auto-apply are out of scope.
-
-Historical engineering evidence: [V3 audit](docs/RELIABILITY_V3_REPORT.md), [V2 delivery](docs/V2_DELIVERY.md), [V2 audit](docs/AUDIT_V2.md). These describe prior stages, not the final release state.
+The previous version is tagged [`v3-legacy`](https://github.com/oceankumar/Internship-Intelligence-Platform/tree/v3-legacy), with its documents in [docs/archive](docs/archive).

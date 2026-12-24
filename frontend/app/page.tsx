@@ -1,6 +1,5 @@
-import { Platform } from "../components/platform";
-export const dynamic = "force-dynamic";
+import { Start } from "../components/start";
 
 export default function Home() {
-  return <Platform demo={process.env.PUBLIC_DEMO_MODE === "true"} />;
+  return <Start />;
 }

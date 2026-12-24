@@ -1,109 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
-import { workspaceAccess } from "../../../lib/server-access";
-import { allowedHost, backendUrl } from "../../../lib/service-url";
+import { backendUrl, caller, sameOrigin } from "../../../lib/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
-async function proxy(
-  request: NextRequest,
-  context: { params: Promise<{ path: string[] }> },
-) {
-  const denied = await workspaceAccess(request);
-  if (denied) return denied;
-  if (process.env.PUBLIC_DEMO_MODE === "true" && request.method !== "GET")
-    return NextResponse.json({error:{message:"Public demo is read-only"}}, {status:403});
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host") || "";
-  if (!allowedHost(host)) {
-    return NextResponse.json(
-      { error: { message: "Workspace host is not allowed" } },
-      { status: 403 },
-    );
+const ROUTES = /^(status|options|insights|resume|match|live|check|kit|samples\/[a-z]+|jobs\/[a-z0-9]{1,16})$/;
+const CACHED = /^(status|options|insights|samples\/)/;
+const MAX_BODY = 4_000_000;
+
+async function proxy(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const path = (await context.params).path.join("/");
+  if (!ROUTES.test(path)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!sameOrigin(request)) return NextResponse.json({ error: "Requests from other sites aren't allowed." }, { status: 403 });
+  let body: ArrayBuffer | undefined;
+  if (request.method === "POST") {
+    if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return NextResponse.json({ error: "That file is over 4 MB. Export a smaller PDF and try again." }, { status: 413 });
+    body = await request.arrayBuffer();
   }
-  let sameOrigin = !origin;
+  const headers: Record<string, string> = { "x-client": caller(request) };
+  const type = request.headers.get("content-type");
+  if (type) headers["content-type"] = type;
+  if (process.env.API_TOKEN) headers.authorization = `Bearer ${process.env.API_TOKEN}`;
   try {
-    sameOrigin = !origin || new URL(origin).host === host;
+    const response = await fetch(`${backendUrl()}/api/${path}${request.nextUrl.search}`, { method: request.method, headers, body, cache: "no-store", signal: AbortSignal.timeout(55_000) });
+    const out = new Headers({ "content-type": response.headers.get("content-type") || "application/json" });
+    const timing = response.headers.get("server-timing");
+    if (timing) out.set("server-timing", timing);
+    out.set("cache-control", response.ok && request.method === "GET" && CACHED.test(path) ? "public, max-age=60, s-maxage=300, stale-while-revalidate=3600" : "no-store");
+    return new NextResponse(response.body, { status: response.status, headers: out });
   } catch {
-    sameOrigin = false;
-  }
-  if (!sameOrigin) {
-    return NextResponse.json(
-      { error: { message: "Origin is not allowed" } },
-      { status: 403 },
-    );
-  }
-  const { path } = await context.params;
-  const base = backendUrl();
-  const headers: Record<string, string> = {};
-  if (request.headers.get("content-type"))
-    headers["Content-Type"] = request.headers.get("content-type")!;
-  if (process.env.API_TOKEN)
-    headers.Authorization = "Bearer " + process.env.API_TOKEN;
-  const chunks: Uint8Array[] = [];
-  let length = 0;
-  if (request.body) {
-    const reader = request.body.getReader();
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      length += value.length;
-      if (length > 2_000_000) {
-        await reader.cancel();
-        return NextResponse.json(
-          { error: { message: "File must be smaller than 2 MB" } },
-          { status: 413 },
-        );
-      }
-      chunks.push(value);
-    }
-  }
-  try {
-    const response = await fetch(
-      base +
-        "/api/" +
-        path.map(encodeURIComponent).join("/") +
-        request.nextUrl.search,
-      {
-        method: request.method,
-        headers,
-        body: length ? Buffer.concat(chunks) : undefined,
-        cache: "no-store",
-        signal: AbortSignal.timeout(180000),
-      },
-    );
-    return new NextResponse(response.body, {
-      status: response.status,
-      headers: {
-        "Content-Type":
-          response.headers.get("content-type") || "application/json",
-        ...(response.headers.get("content-disposition")
-          ? {
-              "Content-Disposition": response.headers.get(
-                "content-disposition",
-              )!,
-            }
-          : {}),
-        "Cache-Control": "no-store",
-      },
-    });
-  } catch {
-    return NextResponse.json(
-      {
-        error: {
-          message:
-            "The discovery service is unavailable. Start the backend and retry.",
-        },
-      },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: "The matching service didn't answer. Try again in a few seconds." }, { status: 502 });
   }
 }
-
-export {
-  proxy as GET,
-  proxy as POST,
-  proxy as PUT,
-  proxy as PATCH,
-  proxy as DELETE,
-};
+export { proxy as GET, proxy as POST };
