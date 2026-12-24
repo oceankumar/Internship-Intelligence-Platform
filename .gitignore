@@ -68,3 +68,7 @@ supabase/.temp/
 .vercel
 .env*
 !.env.example
+
+# Built index and test output
+dist-index/
+frontend/test-results/

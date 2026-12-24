@@ -1,0 +1,26 @@
+Meera Nair
+Mumbai, India | meera.nair@example.com | +91 90000 00002 | linkedin.com/in/meera-nair-example | github.com/meera-example
+
+Education
+M.Sc. Statistics, Example University, Mumbai (2025 - 2027) CGPA 9.1/10
+B.Sc. Mathematics, Example College, Mumbai (2022 - 2025)
+
+Work Experience
+Data Analyst Intern, Kirana Insights                                  Jan 2026 - Jun 2026
+• Built a SQL and Python pipeline that reconciles sales data from 1,200 stores every night
+• Designed 6 Power BI dashboards used by the category team to plan weekly promotions
+• Ran A/B tests on pricing nudges; the winning variant lifted repeat orders by 8.4%
+
+Projects
+Demand Forecasting for Perishables
+• Trained XGBoost and time series models in Python (Pandas, Scikit-learn), reducing forecast error by 19%
+Credit Risk Classifier
+• Compared logistic regression and gradient boosting on 300k loans; reached 0.81 AUC with explainable features
+Mumbai Air Quality Explorer
+• Scraped 5 years of sensor data and published an interactive Tableau dashboard
+
+Skills
+Python, SQL, R, Pandas, NumPy, Scikit-learn, Statistics, Hypothesis Testing, Power BI, Tableau, Excel, Git, Data Visualization
+
+Certifications
+Google Advanced Data Analytics Certificate

@@ -1,0 +1,15 @@
+{
+  "version": 4,
+  "built_at": 1798118207,
+  "files": {
+    "core": "core.npz",
+    "texts": "texts.bin"
+  },
+  "jobs": 2400,
+  "internships": 1339,
+  "companies": 962,
+  "countries": 77,
+  "raw": 0,
+  "seconds": 0,
+  "sources": {}
+}
