@@ -23,7 +23,8 @@ def skill_gaps(index: Index, person: Person, results: list[dict]) -> dict:
     demand = Counter(s for r in pool for s in r["need"] if s not in LOW_SIGNAL)
     weights = index.skill_weight
     # A web developer should not be told to learn CNC machining because one posting mentioned it.
-    field = {SKILLS[s].category for r in person.targets for s in ROLES[r].skills if s in SKILLS} | {SKILLS[s].category for s, n in person.skills.items() if n >= 2 and s in SKILLS}
+    used = Counter(SKILLS[s].category for s, n in person.skills.items() if n >= 2 and s in SKILLS)
+    field = {SKILLS[s].category for r in person.targets for s in ROLES[r].skills if s in SKILLS} | {c for c, n in used.items() if n >= 2}
     items = []
     for skill, count in demand.most_common(40):
         owned = skill in person.skills
