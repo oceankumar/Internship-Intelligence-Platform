@@ -9,6 +9,14 @@
 
 ![Matches page: ranked roles on the left, a posting with matching skills highlighted on the right](docs/screenshots/matches.png)
 
+<details><summary>More screens</summary>
+
+![Home page](docs/screenshots/home.png)
+![Résumé report in the dark theme](docs/screenshots/resume-dark.png)
+<img src="docs/screenshots/phone.png" alt="Matches on a phone" width="320">
+
+</details>
+
 ## What it does
 
 - **Reads your résumé** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
