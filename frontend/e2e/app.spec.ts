@@ -36,7 +36,7 @@ test("upload, confirm preferences, and read a match", async ({ page }) => {
   const first = page.locator("[data-job]").first();
   await expect(first).toBeVisible();
   await expect(first).toContainText(/\d+%\s*match/);
-  await expect(page.getByText("What do the percentages mean?")).toBeVisible();
+  await expect(page.getByText("% shows how well each job fits your resume")).toBeVisible();
   const scores = await page.locator("[data-job] [data-score]").evaluateAll((n) => n.slice(0, 5).map((e) => Number(e.getAttribute("data-score"))));
   expect(scores[0]).toBeGreaterThanOrEqual(scores[4]);
   await first.click();
@@ -66,6 +66,16 @@ test("save, move through stages, and keep it after a reload", async ({ page }) =
   await page.getByRole("button", { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).first().click();
   await expect(page.getByLabel("Notes")).toHaveValue("Spoke to a recruiter");
   await noOverflow(page);
+});
+
+test("filters open on demand and narrow the list", async ({ page }) => {
+  await toMatches(page);
+  await expect(page.getByRole("button", { name: "Remote", exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("button", { name: "Good fit", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Filters (1)" })).toBeVisible();
+  const scores = await page.locator("[data-job] [data-score]").evaluateAll((n) => n.map((e) => Number(e.getAttribute("data-score"))));
+  expect(Math.min(...scores)).toBeGreaterThanOrEqual(64);
 });
 
 test("dismiss a role and undo it", async ({ page }) => {

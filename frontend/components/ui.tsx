@@ -84,7 +84,7 @@ export function Score({ value, verdict, size = "md" }: { value: number; verdict:
   return (
     <span className={`inline-flex shrink-0 flex-col whitespace-nowrap ${size === "lg" ? "items-end" : "items-center"} ${verdict === "long shot" ? "text-ink-3" : ""}`}>
       <span className={`font-bold leading-none tabular-nums ${size === "lg" ? "text-[46px] tracking-tight" : "text-[19px]"}`} data-score={value}><span className={marked}>{value}%</span></span>
-      <span className={size === "lg" ? "mt-2 text-[15px] font-semibold" : "mt-1 text-[12.5px] leading-tight text-ink-3"}>{size === "lg" ? VERDICTS[verdict] : "match"}</span>
+      <span className={size === "lg" ? "mt-2 text-[15px] font-semibold" : "sr-only"}>{size === "lg" ? VERDICTS[verdict] : " match"}</span>
     </span>
   );
 }
