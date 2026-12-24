@@ -33,7 +33,7 @@ export function WriteButton({ task, profile, posting, bullet, onText, label }: {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        {busy ? <button className="btn btn-line !min-h-[34px] !px-3.5 !text-[13.5px]" onClick={() => abort.current?.abort()}><Spinner size={14} />Writing<Square size={11} fill="currentColor" aria-label="Stop" /></button> : <button className="btn btn-line !min-h-[34px] !px-3.5 !text-[13.5px]" onClick={go}><PenLine size={14} />{label}</button>}
+        {busy ? <button className="btn btn-line btn-sm" onClick={() => abort.current?.abort()}><Spinner size={14} />Writing<Square size={11} fill="currentColor" aria-label="Stop" /></button> : <button className="btn btn-line btn-sm" onClick={go}><PenLine size={14} />{label}</button>}
         <span className="text-[13px] text-ink-3">Sends your work history{posting ? " and this posting" : ""} to {writer.name}, without contact details.</span>
       </div>
       {error && <Notice tone="bad">{error}</Notice>}

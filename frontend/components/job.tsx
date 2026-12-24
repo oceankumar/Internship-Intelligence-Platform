@@ -2,7 +2,7 @@
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, mySkills, post } from "../lib/api";
-import { ago, day, LEVELS, MODES, place, SOURCES, STAGES, TYPES } from "../lib/format";
+import { ago, day, LEVELS, MEANING, MODES, place, SOURCES, STAGES, TYPES } from "../lib/format";
 import { useSaved } from "../lib/store";
 import type { Detail, Job, Mark, Match, Parts, Stage } from "../lib/types";
 import { KitPanel } from "./kit";
@@ -14,8 +14,8 @@ export function JobRow({ job, active, onOpen, isNew }: { job: Match; active: boo
   const stage = useSaved((s) => s.tracked[job.id]?.stage);
   const tag = stage ? STAGES[stage] : job.live ? "Live" : isNew ? "New" : "";
   return (
-    <button type="button" onClick={onOpen} aria-current={active || undefined} data-job={job.id} className="grid w-full grid-cols-[2.6rem_1fr] gap-x-3 rounded-xl px-3 py-3.5 text-left transition-colors hover:bg-sunk lg:aria-[current]:bg-sunk">
-      <span className="text-right"><Score value={job.score} verdict={job.verdict} /></span>
+    <button type="button" onClick={onOpen} aria-current={active || undefined} data-job={job.id} className="grid w-full grid-cols-[3.4rem_1fr] gap-x-3 rounded-xl px-3 py-3.5 text-left transition-colors hover:bg-sunk lg:aria-[current]:bg-sunk">
+      <Score value={job.score} verdict={job.verdict} />
       <span className="min-w-0">
         <span className="block font-semibold leading-snug">{job.title}</span>
         <span className="mt-0.5 block truncate text-[14.5px] text-ink-2">{job.company}, {place(job)}</span>
@@ -61,15 +61,24 @@ export function Marked({ text, marks }: { text: string; marks: Mark[] }) {
   );
 }
 
-/** The answer in one paragraph; the arithmetic is one click away. */
+/** Three labelled groups, so the colours never have to be decoded. The arithmetic is one click away. */
 export function Fit({ job }: { job: Match }) {
-  const all: [string, string, string][] = [...job.have.map((s): [string, string, string] => [s, "hl", ""]), ...job.near.map((n): [string, string, string] => [n.skill, "hl hl-near", `, close to your ${n.via}`]), ...job.missing.map((s): [string, string, string] => [s, "hl-miss", ""])];
+  const groups: [string, string, string[], string][] = [["You have", "hl", job.have, "Nothing listed that you have"], ["Close", "hl hl-near", job.near.map((n) => n.skill), ""], ["Missing", "hl-miss", job.missing, ""]];
   return (
     <section aria-label="Why it fits">
-      {all.length > 0 && <p className="text-[16px] leading-[2]">{all.map(([name, mark, note], i) => <span key={name}>{i > 0 && ", "}<span className={mark}>{name}</span>{note && <span className="sr-only">{note}</span>}</span>)}</p>}
-      <p className="mt-1 text-[13.5px] text-ink-3">{all.length > 0 && <><span className="hl">Yours</span>, <span className="hl hl-near">close</span>, <span className="hl-miss">missing</span>. </>}{job.proof && <>Lead with {job.proof.label}.</>}</p>
+      <p className="mb-5 text-[17px]">This job matches your résumé <b className="font-bold">{job.score}% out of 100%</b>, which is {MEANING[job.verdict]}.</p>
+      <dl className="grid gap-y-3.5">
+        {groups.filter(([, , items, empty]) => items.length || (empty && job.need.length)).map(([label, mark, items, empty]) => (
+          <div key={label} className="grid grid-cols-[6.2rem_1fr] items-baseline gap-x-3 sm:grid-cols-[7rem_1fr]">
+            <dt className="font-semibold">{label}{items.length > 0 && <span className="ml-1.5 font-normal tabular-nums text-ink-3">{items.length}</span>}</dt>
+            <dd className="leading-[1.95]">{items.length ? items.map((s, i) => <span key={s}>{i > 0 && ", "}<span className={mark}>{s}</span></span>) : <span className="text-ink-3">{empty}</span>}
+              {label === "Close" && <span className="block text-[14px] leading-normal text-ink-3">You know {[...new Set(job.near.map((n) => n.via))].slice(0, 3).join(", ")}, which is related.</span>}</dd>
+          </div>
+        ))}
+        {job.proof && <div className="grid grid-cols-[6.2rem_1fr] items-baseline gap-x-3 sm:grid-cols-[7rem_1fr]"><dt className="font-semibold">Lead with</dt><dd>{job.proof.label}</dd></div>}
+      </dl>
       {job.cautions.length > 0 && <ul className="mt-4 grid gap-1 text-miss">{job.cautions.map((c) => <li key={c}>{c}.</li>)}</ul>}
-      <details className="more mt-3"><summary>Why {job.score}?</summary>
+      <details className="more mt-4"><summary>How we got {job.score}%</summary>
         <div className="mt-4 grid max-w-md gap-3.5">{PARTS.map(([key, label, weight]) => <Meter key={key} label={label} value={job.parts[key]} note={`${Math.round((job.parts[key] * weight) / 100)} of ${weight}`} />)}</div>
       </details>
     </section>
@@ -102,7 +111,7 @@ export function JobDetail({ job, onBack, onHide, onOpenSimilar }: { job: Match; 
   const facts = [TYPES[job.type], job.type !== "internship" && LEVELS[job.level], job.mode !== "unknown" && MODES[job.mode], job.pay_label, job.years ? `${job.years}+ years` : null, job.season, job.visa === "yes" && "Visa sponsorship", job.deadline && job.deadline * 1000 > Date.now() ? `Apply by ${day(job.deadline)}` : null].filter(Boolean);
   return (
     <article className="rise" key={job.id}>
-      {onBack && <button className="btn btn-quiet -ml-3 mb-1 lg:hidden" onClick={onBack}><ChevronLeft size={18} />Matches</button>}
+      {onBack && <button className="btn btn-quiet btn-sm mb-5 !pl-2.5 lg:hidden" onClick={onBack}><ChevronLeft size={18} />Matches</button>}
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0"><h2 className="text-[28px] font-bold leading-[1.15] tracking-[-0.025em] sm:text-[34px]">{job.title}</h2><p className="mt-2 text-[17px] text-ink-2">{job.company}, {place(job)}</p></div>
         <div className="shrink-0 pt-1 text-right"><Score value={job.score} verdict={job.verdict} size="lg" /></div>

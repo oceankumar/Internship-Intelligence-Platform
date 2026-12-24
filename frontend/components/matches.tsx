@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Pencil, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { elsewhere, hoursAgo, MODES, number, TYPES } from "../lib/format";
 import { emptyPrefs, useSaved, useSearch } from "../lib/store";
@@ -50,35 +50,38 @@ export function Matches() {
   const country = prefs.countries.length === 1 ? region(prefs.countries[0]) : "", filtered = Boolean(query) || Object.values(only).some(Boolean);
   const search = [prefs.titles.join(", "), prefs.types.map((t) => TYPES[t].toLowerCase()).join(" or "), [...prefs.cities, ...prefs.countries.map(region)].join(", ") || "anywhere", prefs.modes.map((m) => MODES[m].toLowerCase()).join(" or ")].filter(Boolean).join(" · ");
 
+  const chip = "chip !min-h-9 !px-3.5 !text-[14px]";
   return (
-    <div className="mx-auto max-w-[1240px] lg:px-8">
-      <div className={`px-5 pb-6 pt-8 sm:px-8 sm:pt-12 lg:px-3 ${showing ? "hidden lg:block" : ""}`}>
-        <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{data ? <>{number(good)} good {good === 1 ? "match" : "matches"}</> : "Finding your matches"}</h1>
-        <p className="mt-2 text-[16px] text-ink-2">{search} <button className="link ml-1" onClick={() => setEditing(true)}>Edit search</button></p>
-        <p className="mt-1 text-[14px] text-ink-3" aria-live="polite">{data && <>{number(data.stats.scanned)} roles scored, updated {hoursAgo(data.stats.built_at)}. {live === "loading" ? <span className="inline-flex items-center gap-1.5"><Spinner size={12} />Searching live</span> : live === "done" ? (liveCount ? `${liveCount} more found live.` : "Nothing newer found live.") : live === "error" ? "Live search didn’t respond." : ""}</>}{profile.sample && " Using a sample résumé."}</p>
-      </div>
-      {error && <div className="px-5 pb-6 sm:px-8 lg:px-3"><Notice tone="bad" action={<button className="btn btn-line" onClick={() => run(true)}>Try again</button>}>{error}</Notice></div>}
-      <div className="lg:grid lg:grid-cols-[400px_1fr] lg:gap-14">
-        <section aria-label="Matches" className={showing ? "hidden lg:block" : ""}>
-          <div className="px-5 pb-3 sm:px-8 lg:px-3">
-            <label className="flex items-center gap-2.5 border-b-[1.5px] border-line-2 focus-within:border-ink"><Search size={16} className="shrink-0 text-ink-3" /><input type="search" aria-label="Filter matches" placeholder="Filter" className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-ink-3 focus-visible:outline-none" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-            <div className="mt-2 flex flex-wrap gap-x-3 sm:gap-x-4" role="group" aria-label="Quick filters">{FILTERS.map(([key, label]) => <button key={key} className="word" aria-pressed={only[key]} onClick={() => setOnly({ ...only, [key]: !only[key] })}>{label}</button>)}<button className="word" aria-pressed={newest} onClick={() => setNewest(!newest)}>Newest</button></div>
+    <div className="mx-auto max-w-[1240px] lg:grid lg:h-[calc(100dvh-4rem)] lg:grid-cols-[410px_1fr] lg:gap-12 lg:px-8">
+      <section aria-label="Matches" className={`pane lg:overflow-y-auto ${showing ? "hidden lg:block" : ""}`}>
+        <div className="px-5 pb-5 pt-8 sm:px-8 lg:px-3 lg:pt-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.03em] sm:text-[36px]">{data ? <>{number(good)} good {good === 1 ? "match" : "matches"}</> : "Finding your matches"}</h1>
+            <button className="btn btn-line btn-sm" onClick={() => setEditing(true)}><Pencil size={14} />Edit search</button>
           </div>
-          <div className="px-2 sm:px-5 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:px-0">
-            {loading && !jobs.length ? <div aria-label="Loading matches">{Array.from({ length: 7 }, (_, i) => <div key={i} className="grid grid-cols-[2.6rem_1fr] gap-3 px-3 py-4"><div className="skeleton h-6" /><div className="grid gap-2"><div className="skeleton h-4 w-4/5" /><div className="skeleton h-3.5 w-1/2" /></div></div>)}</div> : list.slice(0, shown).map((job) => <JobRow key={job.id} job={job} active={current?.id === job.id} onOpen={() => openJob(job.id)} isNew={Boolean(lastVisit && job.posted && job.posted * 1000 > lastVisit)} />)}
-            {data && !loading && !list.length && <p className="px-3 py-8 text-ink-2">{filtered ? <>Nothing matches those filters. <button className="link" onClick={() => { setQuery(""); setOnly(none); }}>Clear them</button></> : "No open roles fit this search yet. Loosen it below."}</p>}
-            {list.length > shown ? <button className="btn btn-quiet mt-2" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, list.length - shown)} more</button> : data && (
-              <div className="grid gap-7 px-3 py-8">
-                {data.widen.length > 0 && <div><h2 className="font-semibold">Loosen the search</h2><ul className="mt-1">{data.widen.map((w) => <li key={w.label}><button className="flex min-h-9 w-full items-center justify-between gap-3 text-left text-ink-2 hover:text-ink" onClick={() => { setPrefs(w.patch); setOpen(null); window.scrollTo(0, 0); }}><span className="underline decoration-line-2 underline-offset-4">{w.label}</span><span className="text-ink-3">{number(w.gain)} more</span></button></li>)}</ul></div>}
-                <div><h2 className="font-semibold">Same search elsewhere</h2><ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">{elsewhere(prefs.titles[0] || "", country, prefs.types.includes("internship")).map((s) => <li key={s.name}><a className="inline-flex items-center gap-0.5 text-ink-2 hover:text-ink" href={s.url} target="_blank" rel="noopener">{s.name}<ArrowUpRight size={13} /></a></li>)}</ul></div>
+          <p className="mt-2 text-[16px] text-ink-2">{search}</p>
+          <p className="mt-1 text-[14px] text-ink-3" aria-live="polite">{data && <>{number(data.stats.scanned)} roles scored, updated {hoursAgo(data.stats.built_at)}. {live === "loading" ? <span className="inline-flex items-center gap-1.5"><Spinner size={12} />Searching live</span> : live === "done" ? (liveCount ? `${liveCount} more found live.` : "Nothing newer found live.") : live === "error" ? "Live search didn’t respond." : ""}</>}{profile.sample && " Using a sample résumé."}</p>
+          <p className="mt-4 rounded-xl bg-sunk px-4 py-3 text-[14.5px] leading-relaxed"><b className="font-semibold">What do the percentages mean?</b> How well each job fits your résumé, out of 100%. <span className="hl">78%+</span> is a strong match, <span className="hl hl-soft">64%+</span> is a good one.</p>
+          {error && <div className="mt-5"><Notice tone="bad" action={<button className="btn btn-line" onClick={() => run(true)}>Try again</button>}>{error}</Notice></div>}
+        </div>
+        <div className="z-10 border-b border-line bg-paper px-5 pb-3.5 sm:px-8 lg:sticky lg:top-0 lg:px-3 lg:pt-2">
+          <label className="flex items-center gap-2.5 rounded-full border border-line-2 px-4 focus-within:border-ink"><Search size={16} className="shrink-0 text-ink-3" /><input type="search" aria-label="Filter matches" placeholder="Filter by title, company or skill" className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-ink-3 focus-visible:outline-none" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick filters">{FILTERS.map(([key, label]) => <button key={key} className={chip} aria-pressed={only[key]} onClick={() => setOnly({ ...only, [key]: !only[key] })}>{label}</button>)}<button className={chip} aria-pressed={newest} onClick={() => setNewest(!newest)}>Newest first</button></div>
+        </div>
+        <div className="px-2 pt-2 sm:px-5 lg:px-0">
+            {loading && !jobs.length ? <div aria-label="Loading matches">{Array.from({ length: 7 }, (_, i) => <div key={i} className="grid grid-cols-[3.4rem_1fr] gap-3 px-3 py-4"><div className="skeleton h-6" /><div className="grid gap-2"><div className="skeleton h-4 w-4/5" /><div className="skeleton h-3.5 w-1/2" /></div></div>)}</div> : list.slice(0, shown).map((job) => <JobRow key={job.id} job={job} active={current?.id === job.id} onOpen={() => openJob(job.id)} isNew={Boolean(lastVisit && job.posted && job.posted * 1000 > lastVisit)} />)}
+            {data && !loading && !list.length && <p className="px-3 py-8 text-ink-2">{filtered ? <>Nothing matches those filters. <button className="btn btn-line btn-sm mt-4 !flex" onClick={() => { setQuery(""); setOnly(none); }}>Clear filters</button></> : "No open roles fit this search yet. Loosen it below."}</p>}
+            {list.length > shown ? <button className="btn btn-line mx-3 my-4" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, list.length - shown)} more</button> : data && (
+              <div className="grid gap-8 px-3 py-8">
+                {data.widen.length > 0 && <div><h2 className="font-semibold">Loosen the search</h2><ul className="mt-3 grid gap-2">{data.widen.map((w) => <li key={w.label}><button className="flex min-h-11 w-full items-center justify-between gap-3 rounded-full border border-line-2 px-4 text-left font-medium hover:border-ink-3" onClick={() => { setPrefs(w.patch); setOpen(null); window.scrollTo(0, 0); document.querySelector(".pane")?.scrollTo(0, 0); }}><span>{w.label}</span><span className="text-ink-3">{number(w.gain)} more</span></button></li>)}</ul></div>}
+                <div><h2 className="font-semibold">Same search elsewhere</h2><ul className="mt-3 flex flex-wrap gap-2">{elsewhere(prefs.titles[0] || "", country, prefs.types.includes("internship")).map((s) => <li key={s.name}><a className="btn btn-line btn-sm" href={s.url} target="_blank" rel="noopener">{s.name}<ArrowUpRight size={13} /></a></li>)}</ul></div>
               </div>
             )}
-          </div>
-        </section>
-        <section id="detail" aria-label="Selected job" className={`px-5 pb-10 sm:px-8 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto lg:pl-0 lg:pr-4 ${showing ? "" : "hidden lg:block"}`}>
+        </div>
+      </section>
+      <section id="detail" aria-label="Selected job" className={`pane px-5 pb-10 pt-4 sm:px-8 lg:overflow-y-auto lg:pl-0 lg:pr-5 lg:pt-7 ${showing ? "" : "hidden lg:block"}`}>
           {current ? <JobDetail job={current} onBack={back} onHide={() => dismiss(current)} onOpenSimilar={similar} /> : loading && <div className="grid gap-4"><div className="skeleton h-10 w-3/4" /><div className="skeleton h-5 w-1/2" /></div>}
-        </section>
-      </div>
+      </section>
       {undo && <div role="status" className="fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit items-center gap-4 rounded-full bg-ink px-5 py-2.5 text-paper md:bottom-6">Hidden<button className="font-semibold underline underline-offset-4" onClick={() => { unhide(undo.id); put(undo); setOpen(undo.id); setUndo(null); }}>Undo</button></div>}
     </div>
   );

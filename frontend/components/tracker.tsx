@@ -29,14 +29,14 @@ export function Tracker() {
       restore(good); setNote(`Restored ${Object.keys(good).length} roles.`);
     } catch { setNote("That isn't a tracker backup from InternAI."); }
   };
-  const quiet = "btn btn-quiet !min-h-9 !px-2 !text-[14px]";
+  const quiet = "btn btn-line btn-sm";
   return (
     <Page wide={all.length > 0} title="Tracker" actions={<>
       {all.length > 0 && <><button className={quiet} onClick={csv}>Export CSV</button><button className={quiet} onClick={() => save("internai-tracker.json", "application/json", JSON.stringify({ tracked }, null, 1))}>Back up</button></>}
       <button className={quiet} onClick={() => file.current?.click()}>Restore</button><input ref={file} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-label="Tracker backup" onChange={(e) => { load(e.target.files?.[0]); e.target.value = ""; }} /></>}>
       {note && <div className="mb-6"><Notice action={<button className="btn btn-quiet" onClick={() => setNote("")}>OK</button>}>{note}</Notice></div>}
       {due.length > 0 && <p className="mb-8">Follow up today: {due.map((t, i) => <span key={t.job.id}>{i > 0 && ", "}<button className="link" onClick={() => { setOpen(t.job.id); document.getElementById(`card-${t.job.id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }); }}>{t.job.company}</button></span>)}</p>}
-      {!all.length ? <p className="text-[17px] text-ink-2">Nothing here yet. Save a role from your <Link href="/matches" className="link">matches</Link> and it shows up.</p> : (
+      {!all.length ? <p className="text-[17px] text-ink-2">Nothing here yet. Save a role from your matches and it shows up. <Link href="/matches" className="btn btn-ink mt-6 !flex w-fit">Go to matches</Link></p> : (
         <div className="grid gap-x-7 gap-y-9 md:grid-cols-3 xl:grid-cols-5">
           {ORDER.map((stage) => {
             const cards = all.filter((t) => t.stage === stage);
@@ -55,7 +55,7 @@ export function Tracker() {
                           <label className="font-medium">Stage<select className="field" value={t.stage} onChange={(e) => patchTracked(t.job.id, { stage: e.target.value as Stage })}>{ORDER.map((s) => <option key={s} value={s}>{STAGES[s]}</option>)}</select></label>
                           <label className="font-medium">Follow up on<input type="date" className="field" value={t.follow} onChange={(e) => patchTracked(t.job.id, { follow: e.target.value })} /></label>
                           <label className="grid gap-1.5 font-medium">Notes<textarea className="field resize-y font-normal" rows={3} maxLength={3000} value={t.note} onChange={(e) => patchTracked(t.job.id, { note: e.target.value })} /></label>
-                          <div className="flex justify-between">{t.job.url ? <a className="link" href={t.job.url} target="_blank" rel="noopener">Open posting</a> : <span />}<button className="text-ink-3 hover:text-miss" aria-label={`Remove ${t.job.title}`} onClick={() => untrack(t.job.id)}>Remove</button></div>
+                          <div className="flex flex-wrap items-center justify-between gap-2">{t.job.url ? <a className="btn btn-line btn-sm" href={t.job.url} target="_blank" rel="noopener">Open posting</a> : <span />}<button className="btn btn-quiet btn-sm" aria-label={`Remove ${t.job.title}`} onClick={() => untrack(t.job.id)}>Remove</button></div>
                         </div>
                       )}
                     </li>

@@ -96,8 +96,9 @@
   .btn-ink:hover:not(:disabled) { background: var(--ink-2); }
   .btn-line { border-color: var(--line-2); color: var(--ink); }
   .btn-line:hover:not(:disabled) { border-color: var(--ink-3); }
-  .btn-quiet { color: var(--ink-2); padding: 0 0.6rem; font-weight: 500; }
-  .btn-quiet:hover:not(:disabled) { color: var(--ink); }
+  .btn-quiet { background: var(--sunk); color: var(--ink); }
+  .btn-quiet:hover:not(:disabled) { background: var(--line); }
+  .btn-sm { min-height: 36px; padding: 0 0.9rem; font-size: 14px; }
   .chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14.5px; font-weight: 500; transition: background-color 0.15s, border-color 0.15s; }
   .chip:hover:not(:disabled) { border-color: var(--ink-3); }
   .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
@@ -111,10 +112,12 @@
   select.field option { background: var(--paper); color: var(--ink); }
   .field::placeholder { color: var(--ink-3); }
   .field:focus, .field:focus-within { outline: none; border-color: var(--ink); }
+  /* A panel that scrolls by itself. `relative` keeps visually hidden labels inside it; without that they stretch the page. */
+  .pane { position: relative; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  .more > summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; font-weight: 500; color: var(--ink-2); }
-  .more > summary:hover { color: var(--ink); }
+  .more > summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 36px; padding: 0 0.95rem; border: 1px solid var(--line-2); border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .more > summary:hover { border-color: var(--ink-3); }
   .more > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); transition: transform 0.15s; }
   .more[open] > summary::after { transform: translateY(3px) rotate(225deg); }
   .skeleton { background: var(--sunk); border-radius: 8px; animation: pulse-soft 1.4s ease-in-out infinite; }

@@ -72,17 +72,19 @@ export function TagInput({ label, value, onChange, options, placeholder, free, m
       </div>
       {hint && <p className="mt-1.5 text-[13.5px] text-ink-3">{hint}</p>}
       {ideas.length > 0 && value.length < max && (
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">{ideas.slice(0, 3).map((i) => <button key={i} type="button" className="inline-flex min-h-7 items-center gap-1 text-ink-3 hover:text-ink" onClick={() => add(i)}><Plus size={13} />{i}</button>)}</p>
+        <p className="mt-3 flex flex-wrap gap-2">{ideas.slice(0, 3).map((i) => <button key={i} type="button" className="btn btn-quiet btn-sm !gap-1 !font-medium" onClick={() => add(i)}><Plus size={13} />{i}</button>)}</p>
       )}
     </div>
   );
 }
 
+/** Always reads as a percentage match, so the number never stands alone. */
 export function Score({ value, verdict, size = "md" }: { value: number; verdict: Verdict; size?: "md" | "lg" }) {
   const marked = verdict === "strong" ? "hl" : verdict === "good" ? "hl hl-soft" : "";
   return (
-    <span className={`font-bold tabular-nums leading-none ${size === "lg" ? "text-[46px] tracking-tight" : "text-[20px]"} ${verdict === "long shot" ? "text-ink-3" : ""}`} title={`${VERDICTS[verdict]}: ${value} out of 100`}>
-      <span className={marked}>{value}</span><span className="sr-only"> out of 100, {VERDICTS[verdict]}</span>
+    <span className={`inline-flex flex-col ${size === "lg" ? "items-end" : "items-center"} ${verdict === "long shot" ? "text-ink-3" : ""}`}>
+      <span className={`font-bold leading-none tabular-nums ${size === "lg" ? "text-[46px] tracking-tight" : "text-[19px]"}`} data-score={value}><span className={marked}>{value}%</span></span>
+      <span className={size === "lg" ? "mt-2 text-[15px] font-semibold" : "mt-1 text-[12.5px] leading-tight text-ink-3"}>{size === "lg" ? VERDICTS[verdict] : "match"}</span>
     </span>
   );
 }
@@ -99,7 +101,7 @@ export function Meter({ label, value, note, tone = "bar" }: { label: string; val
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   useEffect(() => { if (!done) return; const t = setTimeout(() => setDone(false), 1600); return () => clearTimeout(t); }, [done]);
-  return <button type="button" className="btn btn-line !min-h-[34px] !px-3.5 !text-[13.5px]" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}><span aria-live="polite">{done ? "Copied" : label}</span></button>;
+  return <button type="button" className="btn btn-line btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { setDone(false); } }}><span aria-live="polite">{done ? "Copied" : label}</span></button>;
 }
 
 export function Page({ title, lead, children, actions, wide }: { title: string; lead?: React.ReactNode; children: React.ReactNode; actions?: React.ReactNode; wide?: boolean }) {
@@ -107,7 +109,7 @@ export function Page({ title, lead, children, actions, wide }: { title: string; 
     <div className={`mx-auto px-5 pb-4 pt-8 sm:px-8 sm:pt-14 ${wide ? "max-w-[1240px]" : "max-w-[720px]"}`}>
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div><h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.025em] sm:text-[40px]">{title}</h1>{lead && <p className="mt-2.5 text-[17px] text-ink-2">{lead}</p>}</div>
-        {actions && <div className="-mx-2 flex flex-wrap gap-1">{actions}</div>}
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
       {children}
     </div>

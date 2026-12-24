@@ -35,14 +35,19 @@ test("upload, confirm preferences, and read a match", async ({ page }) => {
   await page.getByRole("button", { name: /Find my matches/ }).click();
   const first = page.locator("[data-job]").first();
   await expect(first).toBeVisible();
-  const scores = await page.locator("[data-job] .tabular-nums.font-bold").evaluateAll((n) => n.slice(0, 5).map((e) => parseInt(e.textContent || "")));
+  await expect(first).toContainText(/\d+%\s*match/);
+  await expect(page.getByText("What do the percentages mean?")).toBeVisible();
+  const scores = await page.locator("[data-job] [data-score]").evaluateAll((n) => n.slice(0, 5).map((e) => Number(e.getAttribute("data-score"))));
   expect(scores[0]).toBeGreaterThanOrEqual(scores[4]);
   await first.click();
   const detail = page.getByLabel("Selected job");
   await expect(detail.getByRole("link", { name: "Apply", exact: true })).toHaveAttribute("href", /^https?:/);
   await expect(detail.getByText("Skills", { exact: true })).toBeHidden();
-  await detail.getByText(/^Why \d+\?$/).click();
+  await detail.getByText(/^How we got \d+%$/).click();
   await expect(detail.getByText("Skills", { exact: true })).toBeVisible();
+  await expect(detail.getByText(/This job matches your résumé \d+% out of 100%/)).toBeVisible();
+  // On desktop the page itself must not scroll: only the two panels do.
+  if (!phone(page)) expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   await noOverflow(page);
 });
 
