@@ -4,17 +4,22 @@ export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+const LIMIT = 20_000;
+
+/** Every endpoint only reads or computes, so a request that stalls is safe to send again, once. */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/${path}`, init);
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError("Couldn't reach the server. Check your connection and try again.", 0);
+  for (let attempt = 0; ; attempt++) {
+    const last = attempt > 0, limit = AbortSignal.timeout(LIMIT);
+    try {
+      const response = await fetch(`/api/${path}`, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, limit]) : limit });
+      const body = await response.json().catch(() => null);
+      if (response.ok) return body as T;
+      if (response.status < 502 || last) throw new ApiError(body?.error || "Something went wrong. Try again in a moment.", response.status);
+    } catch (error) {
+      if (init?.signal?.aborted || error instanceof ApiError) throw error;
+      if (last) throw new ApiError("The server didn't answer. Check your connection and try again.", 0);
+    }
   }
-  const body = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(body?.error || "Something went wrong. Try again in a moment.", response.status);
-  return body as T;
 }
 
 export const post = <T,>(path: string, body: unknown, signal?: AbortSignal) =>

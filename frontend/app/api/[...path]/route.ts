@@ -3,7 +3,7 @@ import { backendUrl, caller, sameOrigin } from "../../../lib/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 const ROUTES = /^(status|options|insights|resume|match|live|check|kit|samples\/[a-z]+|jobs\/[a-z0-9]{1,16})$/;
 const CACHED = /^(status|options|insights|samples\/)/;
@@ -23,7 +23,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (type) headers["content-type"] = type;
   if (process.env.API_TOKEN) headers.authorization = `Bearer ${process.env.API_TOKEN}`;
   try {
-    const response = await fetch(`${backendUrl()}/api/${path}${request.nextUrl.search}`, { method: request.method, headers, body, cache: "no-store", signal: AbortSignal.timeout(55_000) });
+    const response = await fetch(`${backendUrl()}/api/${path}${request.nextUrl.search}`, { method: request.method, headers, body, cache: "no-store", signal: AbortSignal.timeout(18_000) });
     const out = new Headers({ "content-type": response.headers.get("content-type") || "application/json" });
     const timing = response.headers.get("server-timing");
     if (timing) out.set("server-timing", timing);

@@ -25,6 +25,7 @@ from .taxonomy import LOW_SIGNAL, SOFT, canonical, transfer
 
 WEIGHTS = {"skills": 34, "role": 28, "semantic": 16, "level": 13, "location": 9}
 POOL = 2600
+ROLE_CAP = 0.4
 # Calibrated on the live index: roughly its 20th percentile and its best matches.
 SEMANTIC_FLOOR, SEMANTIC_RANGE = 0.22, 0.52
 
@@ -47,6 +48,15 @@ class Person:
     modes: list[str] = field(default_factory=list)
     needs_visa: bool = False
     home: str | None = None
+    closest: dict[str, tuple[float, str | None]] = field(default_factory=dict)
+
+    def nearest(self, skill: str) -> tuple[float, str | None]:
+        """Best related skill this person has. Remembered, because postings ask for the same things."""
+        found = self.closest.get(skill)
+        if found is None:
+            found = max(((transfer(mine, skill), mine) for mine in self.skills), key=lambda x: x[0], default=(0.0, None))
+            self.closest[skill] = found
+        return found
 
 
 def make_person(profile: dict, prefs: dict, embedder: Embedder | None) -> Person:
@@ -100,11 +110,7 @@ def skill_fit(person: Person, need: list[str], nice: list[str], weights: dict[st
             have.append(skill)
             earned += weight * (0.86, 0.95, 1.0)[min(strength, 3) - 1]
             continue
-        best, via = 0.0, None
-        for mine in person.skills:
-            credit = transfer(mine, skill)
-            if credit > best:
-                best, via = credit, mine
+        best, via = person.nearest(skill)
         if best:
             near.append({"skill": skill, "via": via})
             earned += weight * best
@@ -158,7 +164,7 @@ def score_job(job: dict, person: Person, role_fit: float, semantic: float, weigh
     parts = {"skills": skills, "role": role_fit, "semantic": semantic, "level": level, "location": location}
     score = sum(WEIGHTS[k] * v for k, v in parts.items())
     ceiling = 100.0
-    if role_fit < 0.4:
+    if role_fit < ROLE_CAP:
         ceiling = 56
     elif role_fit < 0.6:
         ceiling = 74
@@ -237,10 +243,11 @@ class Matcher:
         return mask
 
     # -- public --------------------------------------------------------------------
-    def match(self, person: Person, liked: list[str] = (), hidden: list[str] = (), limit: int = 400) -> tuple[list[dict], dict]:
+    def rank(self, person: Person, liked: list[str] = (), hidden: list[str] = (), floor: float = 0.0) -> tuple[list[tuple], dict]:
+        """(rank, index, detail) for the best candidates. `floor` skips roles too far from the target."""
         ix, now, started = self.index, time.time(), time.perf_counter()
         role = np.minimum((ix.roles * target_vector(person.targets)).max(1) / 0.95, 1.0)
-        semantic, best_chunk = self.semantic(ix.vectors, person)
+        semantic, _ = self.semantic(ix.vectors, person)
         lexical = ix.lexical(" ".join(person.titles)) if person.titles else np.zeros(len(ix), dtype=np.float32)
         lexical = lexical / (lexical.max() or 1)
         fit = np.array([_LEVEL_FIT[person.seniority][lvl] for lvl in LEVELS], dtype=np.float32)[ix.level]
@@ -251,19 +258,28 @@ class Matcher:
         for job_id in hidden:
             if job_id in ix.by_id:
                 mask[ix.by_id[job_id]] = False
-        candidates = np.flatnonzero(mask)
+        eligible = int(mask.sum())
+        candidates = np.flatnonzero(mask & (role >= floor))
         if len(candidates) > POOL:
             candidates = candidates[np.argpartition(-coarse[candidates], POOL)[:POOL]]
         rows = []
         for i in candidates.tolist():
             detail = score_job(ix.jobs[i], person, float(role[i]), float(semantic[i]), ix.skill_weight, now)
-            rank = detail["score"] + 1.5 * float(fresh[i]) + 0.8 * float(lexical[i]) + float(nudge[i])
-            rows.append((rank, i, detail))
+            rows.append((detail["score"] + 1.5 * float(fresh[i]) + 0.8 * float(lexical[i]) + float(nudge[i]), i, detail))
         rows.sort(key=lambda r: -r[0])
-        results = [self.present(i, detail, person, int(best_chunk[i])) for _, i, detail in diversify(rows, ix.jobs)[:limit]]
-        return results, {"scanned": len(ix), "eligible": int(mask.sum()), "scored": len(rows), "ms": round((time.perf_counter() - started) * 1000)}
+        return rows, {"scanned": len(ix), "eligible": eligible, "scored": len(rows), "ms": round((time.perf_counter() - started) * 1000)}
 
-    def present(self, i: int, detail: dict, person: Person, chunk: int) -> dict:
+    def count(self, person: Person, least: int, liked: list[str] = (), hidden: list[str] = ()) -> int:
+        """How many roles score at least `least`, without preparing any of them for display."""
+        # Below this role fit the score is capped at 56, so those can't count towards a good match.
+        rows, _ = self.rank(person, liked, hidden, floor=ROLE_CAP if least > 56 else 0.0)
+        return sum(r[2]["score"] >= least for r in rows)
+
+    def match(self, person: Person, liked: list[str] = (), hidden: list[str] = (), limit: int = 400) -> tuple[list[dict], dict]:
+        rows, stats = self.rank(person, liked, hidden)
+        return [self.present(i, detail, person) for _, i, detail in diversify(rows, self.index.jobs)[:limit]], stats
+
+    def present(self, i: int, detail: dict, person: Person) -> dict:
         job = public_job(self.index.jobs[i])
         job["places"] = nearest_first(job["places"], person)
         reachable = [c for c in person.countries if c in self.index.jobs[i]["countries"]]
