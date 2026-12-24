@@ -112,3 +112,8 @@ def test_lexical_search_finds_exact_words(matcher):
     scores = matcher.index.lexical("react")
     best = matcher.index.jobs[int(scores.argmax())]
     assert "react" in (best["title"] + " ".join(best["need"] + best["nice"])).lower()
+
+
+def test_a_higher_score_is_never_listed_below_a_lower_one(matcher, student):
+    scores = [r[2]["score"] for r in matcher.rank(person(matcher, student, countries=[]))[0]]
+    assert scores == sorted(scores, reverse=True)

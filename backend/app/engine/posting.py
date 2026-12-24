@@ -222,7 +222,8 @@ def pay_label(pay: dict | None) -> str | None:
             return f"{value / 1000:.0f}k"
         return f"{value:,.0f}" if value == int(value) else f"{value:,.2f}"
 
-    amount = symbol + short(pay["min"]) + (f"–{short(pay['max'])}" if pay.get("max") and pay["max"] > pay["min"] else "")
+    low, high = short(pay["min"]), short(pay["max"]) if pay.get("max") else ""
+    amount = symbol + low + (f"–{high}" if high and high != low else "")
     return f"{amount} / {pay['period']}"
 
 

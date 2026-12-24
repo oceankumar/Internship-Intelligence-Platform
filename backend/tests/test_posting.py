@@ -74,3 +74,7 @@ def test_senior_product_manager_is_senior():
 ])
 def test_internal_is_not_intern(title, hint, kind):
     assert enrich(RAW | {"title": title, "type_hint": hint, "text": "You will work with the team on our product. " * 9})["type"] == kind
+
+
+def test_a_range_that_rounds_to_one_number_is_shown_once():
+    assert pay_label({"min": 15000, "max": 15400, "currency": "INR", "period": "month"}) == "₹15k / month"

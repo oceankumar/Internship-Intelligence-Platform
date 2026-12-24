@@ -57,7 +57,7 @@ interface Search {
   run: (force?: boolean) => Promise<void>; drop: (id: string) => void; put: (job: Match) => void; reset: () => void;
 }
 
-const rank = (job: Match) => job.score + (job.posted ? 1.5 * Math.exp(-(Date.now() / 1000 - job.posted) / 86400 / 45) : 0);
+const rank = (job: Match) => job.score + (job.posted ? 0.6 * Math.exp(-(Date.now() / 1000 - job.posted) / 86400 / 45) : 0);
 let controller: AbortController | null = null;
 
 export const useSearch = create<Search>()((set, get) => ({

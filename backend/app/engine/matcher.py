@@ -265,7 +265,8 @@ class Matcher:
         rows = []
         for i in candidates.tolist():
             detail = score_job(ix.jobs[i], person, float(role[i]), float(semantic[i]), ix.skill_weight, now)
-            rows.append((detail["score"] + 1.5 * float(fresh[i]) + 0.8 * float(lexical[i]) + float(nudge[i]), i, detail))
+            # Freshness and wording only break ties: together they stay under one point.
+            rows.append((detail["score"] + 0.6 * float(fresh[i]) + 0.35 * float(lexical[i]) + float(nudge[i]), i, detail))
         rows.sort(key=lambda r: -r[0])
         return rows, {"scanned": len(ix), "eligible": eligible, "scored": len(rows), "ms": round((time.perf_counter() - started) * 1000)}
 
