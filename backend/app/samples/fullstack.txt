@@ -1,0 +1,36 @@
+Aarav Mehta
+Bengaluru, India | +91 90000 00001 | aarav.mehta@example.com | linkedin.com/in/aarav-mehta-example | github.com/aarav-example
+
+SUMMARY
+Third-year computer science student who builds and ships web products. Looking for a software or full-stack internship.
+
+EDUCATION
+B.Tech in Computer Science and Engineering | Example Institute of Technology, Bengaluru
+Aug 2024 - May 2028 | CGPA: 8.7/10
+
+EXPERIENCE
+Frontend Developer Intern | Brightpath Learning
+May 2026 - Jul 2026
+• Built 14 reusable React and TypeScript components for the course player, cutting page code by 30%
+• Reduced dashboard load time from 4.1s to 1.6s with code splitting, caching and image optimisation
+• Wrote 60+ unit tests with Jest and set up GitHub Actions to run them
+
+PROJECTS
+SplitEasy - expense sharing app | Next.js, Node.js, PostgreSQL
+• Designed REST APIs and a PostgreSQL schema that handle 12 settlement scenarios
+• Added JWT authentication and deployed on Vercel for students on campus
+NoteLens - AI study assistant | Python, FastAPI, LangChain
+• Built a retrieval augmented generation pipeline over 400 lecture PDFs using embeddings and pgvector
+• Wrote a FastAPI backend that streams LLM answers with page citations
+CampusCart - marketplace | React, Express.js, MongoDB
+• Worked on search, chat with Socket.io and image upload for a two-sided campus marketplace
+• Responsible for the MongoDB schema and the seller dashboard
+
+TECHNICAL SKILLS
+Languages: JavaScript, TypeScript, Python, Java, SQL, HTML, CSS
+Frameworks: React, Next.js, Node.js, Express.js, FastAPI, Tailwind CSS
+Tools: Git, Docker, PostgreSQL, MongoDB, Postman, Figma
+
+ACHIEVEMENTS
+• Finalist, national student hackathon 2025 (top 10 of 1,400 teams)
+• Solved 450+ data structures and algorithms problems on LeetCode

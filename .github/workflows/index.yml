@@ -1,0 +1,41 @@
+name: Refresh job index
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/app/ingest/**", "backend/app/engine/**", ".github/workflows/index.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: job-index
+  cancel-in-progress: false
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+        working-directory: backend
+      - name: Crawl, enrich and index
+        run: python -m app.ingest.build ../dist-index | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: backend
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view job-index >/dev/null 2>&1 || gh release create job-index --prerelease --title "Job index (updated automatically)" --notes "Search index read by the live site. Rebuilt every six hours by the Refresh job index workflow."
+          # Data first, manifest last: readers only ever see a complete build.
+          gh release upload job-index dist-index/core-*.npz dist-index/texts-*.bin
+          gh release upload job-index dist-index/manifest.json --clobber
+          # Keep the previous build so servers still holding it can read descriptions.
+          for kind in core texts; do
+            gh release view job-index --json assets --jq '.assets[].name' | grep "^$kind-" | sort -r | tail -n +3 | while read -r old; do gh release delete-asset job-index "$old" --yes; done
+          done
