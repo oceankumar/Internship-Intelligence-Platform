@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { provider, stream, TASKS, type Task } from "../../../lib/llm";
+import { markDown, provider, stream, TASKS, type Task, usable } from "../../../lib/llm";
 import { caller, sameOrigin } from "../../../lib/server";
 
 export const runtime = "nodejs";
@@ -11,7 +11,8 @@ const LIMIT = 8, WINDOW = 60_000;
 
 export async function GET(request: NextRequest) {
   const p = provider(request.headers.get("x-vercel-oidc-token"));
-  return NextResponse.json({ available: Boolean(p), name: p?.name ?? null }, { headers: { "Cache-Control": "no-store" } });
+  const available = p ? await usable(p) : false;
+  return NextResponse.json({ available, name: available ? p?.name : null }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
   try {
     return new Response(await stream(p, body.task as Task, input, AbortSignal.any([request.signal, AbortSignal.timeout(50_000)])), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   } catch (error) {
+    markDown();
     console.error("ai", error instanceof Error ? error.message : "failed");
     return NextResponse.json({ error: "The free writing model is busy or out of quota. The draft below still works." }, { status: 503 });
   }
