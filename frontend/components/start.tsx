@@ -11,8 +11,6 @@ import type { Profile, Status } from "../lib/types";
 import { guessPrefs, PrefsForm } from "./prefs";
 import { Notice, Score, Spinner } from "./ui";
 
-const SAMPLES = [["fullstack", "Developer"], ["data", "Data analyst"], ["growth", "Marketer"]] as const;
-
 export function Start() {
   const saved = useSaved(), router = useRouter(), { data } = useApi<Status>("status");
   const [draft, setDraft] = useState<Profile | null>(null);
@@ -23,22 +21,25 @@ export function Start() {
     <div className="mx-auto max-w-[720px] px-5 pt-10 sm:px-8 sm:pt-20">
       <h1 className="text-[42px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[62px]">Your résumé, read against {data ? <span className="hl hl-draw whitespace-nowrap">{number(data.jobs)} open roles</span> : <span className="whitespace-nowrap">every open role</span>}</h1>
       <p className="mb-9 mt-5 text-[18px] text-ink-2 sm:text-[19px]">See which internships and jobs fit you, and why.</p>
-      <Upload onProfile={accept} samples />
+      <Upload onProfile={accept} />
       {saved.ready && saved.profile && <Link href="/matches" className="btn btn-ink mt-6">Back to {saved.profile.contact.name ? `${saved.profile.contact.name.split(" ")[0]}’s` : "your"} matches<ArrowRight size={16} /></Link>}
       <section aria-label="How scores work" className="mt-20 border-t border-line pt-10 sm:mt-24">
         <h2 className="text-[23px] font-bold tracking-[-0.02em]">Every job gets a match score</h2>
-        <div className="mt-6 grid gap-x-9 gap-y-5 sm:grid-cols-[auto_1fr]">
+        <div className="mt-6 flex items-center gap-6">
           <Score value={86} verdict="strong" size="lg" />
-          <div><p className="text-[18px] leading-[1.9] sm:text-[19px]">&ldquo;Build interfaces in <span className="hl">React</span> and <span className="hl">TypeScript</span>, ship with <span className="hl hl-near">Kubernetes</span>, and keep our <span className="hl-miss">Terraform</span> tidy.&rdquo;</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14.5px] text-ink-2"><li><span className="hl">Yellow</span> you have it</li><li><span className="hl hl-near">Blue</span> you know something close</li><li><span className="hl-miss">Underlined</span> missing</li></ul></div>
+          <p className="max-w-[34ch] text-[17px] text-ink-2">How well the job fits your résumé, out of 100. Higher is better.</p>
         </div>
-        <p className="mt-6 text-ink-2">86% means the job fits your résumé 86 out of 100, based on your skills, experience, role and location. The higher the number, the closer you are to what they asked for.</p>
+        <ul className="mt-9 grid gap-3 text-[17px] sm:grid-cols-3">
+          <li><span className="hl">React</span> <span className="text-ink-2">you have it</span></li>
+          <li><span className="hl hl-near">Vue.js</span> <span className="text-ink-2">you&rsquo;re close</span></li>
+          <li><span className="hl-miss">Docker</span> <span className="text-ink-2">you&rsquo;re missing it</span></li>
+        </ul>
       </section>
     </div>
   );
 }
 
-export function Upload({ onProfile, samples }: { onProfile: (p: Profile) => void; samples?: boolean }) {
+export function Upload({ onProfile }: { onProfile: (p: Profile) => void }) {
   const [busy, setBusy] = useState(""), [error, setError] = useState(""), [over, setOver] = useState(false), [pasting, setPasting] = useState(false), [text, setText] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const run = async (label: string, job: () => Promise<Profile>) => {
@@ -69,7 +70,6 @@ export function Upload({ onProfile, samples }: { onProfile: (p: Profile) => void
           <input ref={file} type="file" className="sr-only" tabIndex={-1} aria-label="Résumé file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-line btn-sm" onClick={() => setPasting(true)}>Paste text</button>
-            {samples && <><span className="ml-1 mr-0.5 text-ink-3">or try a sample</span>{SAMPLES.map(([id, label]) => <button key={id} type="button" className="btn btn-quiet btn-sm" disabled={!!busy} onClick={() => run("Loading the sample", () => api<Profile>(`samples/${id}`))}>{label}</button>)}</>}
           </div>
           <p className="mt-4 text-[14px] text-ink-3">Your résumé isn&rsquo;t stored on a server.</p>
         </>
