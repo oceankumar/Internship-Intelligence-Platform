@@ -1,64 +1,41 @@
 "use client";
-import { ClipboardCheck, FileText, KanbanSquare, ListChecks, Moon, Sun, TrendingUp } from "lucide-react";
+import { ClipboardCheck, FileText, KanbanSquare, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { hydrate, useSaved } from "../lib/store";
+import { hydrate } from "../lib/store";
 
 const NAV = [
-  { href: "/matches", label: "Matches", icon: ListChecks },
-  { href: "/check", label: "Check a job", short: "Check", icon: ClipboardCheck },
-  { href: "/tracker", label: "Tracker", icon: KanbanSquare },
-  { href: "/resume", label: "Résumé", icon: FileText },
-  { href: "/market", label: "Market", icon: TrendingUp },
+  { href: "/matches", label: "Matches", icon: ListChecks }, { href: "/check", label: "Check a job", icon: ClipboardCheck },
+  { href: "/tracker", label: "Tracker", icon: KanbanSquare }, { href: "/resume", label: "Résumé", icon: FileText },
 ];
 
-export function Logo() {
-  return <Link href="/" className="text-[19px] font-extrabold tracking-tight" aria-label="InternAI home">Intern<span className="hl">AI</span></Link>;
-}
-
-function ThemeToggle() {
+function Theme() {
   const [theme, setTheme] = useState<string>();
   useEffect(() => setTheme(document.documentElement.dataset.theme), []);
-  const flip = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("internai.theme", next); } catch { /* private mode */ }
-    setTheme(next);
-  };
-  return <button className="btn btn-quiet !px-2.5" onClick={flip} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>;
+  const next = theme === "dark" ? "light" : "dark";
+  return <button className="hover:text-ink" onClick={() => { document.documentElement.dataset.theme = next; try { localStorage.setItem("internai.theme", next); } catch { /* private mode */ } setTheme(next); }}>{next === "dark" ? "Dark" : "Light"} theme</button>;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  const path = usePathname(), here = (href: string) => (path === href ? "page" : undefined);
   useEffect(() => { hydrate(); }, []);
-  const tracked = useSaved((s) => (s.ready ? Object.keys(s.tracked).length : 0));
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="btn btn-ink fixed left-3 top-3 z-50 -translate-y-20 focus:translate-y-0">Skip to content</a>
-      <header className="sticky top-0 z-30 border-b border-line bg-paper">
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-1 px-4 sm:px-6">
-          <Logo />
-          <nav aria-label="Main" className="ml-8 hidden items-center gap-1 md:flex">
-            {NAV.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="flex h-14 items-center border-b-2 border-transparent px-3 text-[14.5px] font-medium text-ink-2 hover:text-ink aria-[current]:border-ink aria-[current]:font-semibold aria-[current]:text-ink">
-                {label}{href === "/tracker" && tracked > 0 && <span className="ml-1.5 text-ink-3 tabular-nums">{tracked}</span>}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-1">
-            <Link href="/how-it-works" className="btn btn-quiet" aria-current={path === "/how-it-works" ? "page" : undefined}>How it works</Link>
-            <ThemeToggle />
-          </div>
+      <header className="sticky top-0 z-30 bg-paper">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
+          <Link href="/" className="text-[19px] font-extrabold tracking-tight" aria-label="InternAI home">Intern<span className="hl">AI</span></Link>
+          <nav aria-label="Main" className="hidden gap-7 md:flex">{NAV.map(({ href, label }) => <Link key={href} href={href} aria-current={here(href)} className="word flex items-center !text-[15px]">{label}</Link>)}</nav>
         </div>
       </header>
-      <main id="main" className="flex-1 pb-20 md:pb-0">{children}</main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-sheet pb-[env(safe-area-inset-bottom)] md:hidden">
-        {NAV.map(({ href, label, short, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="flex flex-col items-center gap-0.5 py-2 text-[11.5px] font-medium text-ink-3 aria-[current]:text-ink">
-            <Icon size={20} strokeWidth={path === href ? 2.4 : 1.8} />{short || label}
-          </Link>
-        ))}
+      <main id="main" className="flex-1">{children}</main>
+      <footer className="mx-auto flex w-full max-w-[1240px] flex-wrap gap-x-6 gap-y-2 px-5 pb-28 pt-14 text-[14px] text-ink-3 sm:px-8 md:pb-10">
+        <Link className="hover:text-ink" href="/market">Market</Link><Link className="hover:text-ink" href="/how-it-works">How it works</Link>
+        <a className="hover:text-ink" href="https://github.com/oceankumar/Internship-Intelligence-Platform" target="_blank" rel="noopener">Source code</a><Theme />
+      </footer>
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
+        {NAV.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={here(href)} className="flex flex-col items-center gap-1 py-2.5 text-[12px] font-medium text-ink-3 aria-[current]:text-ink"><Icon size={20} strokeWidth={path === href ? 2.3 : 1.7} />{label.replace(" a job", "")}</Link>)}
       </nav>
     </div>
   );

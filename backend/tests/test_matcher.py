@@ -3,7 +3,7 @@ import time
 import numpy as np
 import pytest
 
-from app.engine.gaps import skill_gaps
+from app.engine.gaps import skill_gaps, spread
 from app.engine.matcher import WEIGHTS, make_person, score_job, skill_fit
 from app.engine.posting import enrich
 
@@ -95,6 +95,11 @@ def test_gaps_only_suggest_missing_skills_in_the_field(matcher, student):
     gaps = skill_gaps(matcher.index, p, matcher.match(p, limit=1500)[0])
     assert gaps["pool"] > 0 and all(g["skill"] not in p.skills and g["learn"].startswith("https://") for g in gaps["learn"])
     assert not {"Manufacturing", "Accounting"} & {g["skill"] for g in gaps["learn"]}
+
+
+def test_suggestions_are_different_from_each_other():
+    picks = [i["skill"] for i in spread([{"skill": s} for s in ("C++", "C", "Rust", "Linux", "Machine Learning", "Deep Learning")])]
+    assert picks == ["C++", "Linux", "Machine Learning"]
 
 
 def test_lexical_search_finds_exact_words(matcher):

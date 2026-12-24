@@ -20,7 +20,7 @@
 ## What it does
 
 - **Reads your résumé** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
-- **Searches real openings:** more than 1,150 company job boards and 8 public feeds are crawled every six hours, and a live search checks the web while you wait.
+- **Searches real openings:** more than 1,250 company job boards and 8 public feeds are crawled every six hours, and a live search checks the web while you wait.
 - **Ranks and explains:** every role gets a score out of 100, split into skills, role, similar work, level and location. The posting itself is marked up: yellow for what you have, blue for near misses, red for gaps.
 - **Says what to do next:** which skill would turn the most roles into good matches, which résumé bullets to lead with, a draft letter built from your own facts, and likely interview questions.
 - **Checks any job** you paste in, including a warning for wording common in scams.
@@ -33,7 +33,7 @@ It runs on free tiers with no database and no API keys. Your résumé is parsed 
 ```mermaid
 flowchart LR
   subgraph Every six hours, GitHub Actions
-    B[Greenhouse, Lever, Ashby,<br/>SmartRecruiters boards] --> E
+    B[Greenhouse, Lever, Ashby, Keka,<br/>SmartRecruiters, Workable boards] --> E
     F[Himalayas, Simplify, Remotive,<br/>HN and other feeds] --> E
     E[Enrich: skills, pay, years,<br/>visa, location] --> D[Merge duplicates] --> I[Embed and index]
   end
@@ -89,12 +89,12 @@ cd backend && .venv/bin/python -m pytest -q
 cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 ```
 
-115 backend tests, and 20 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
+119 backend tests, and 20 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
 
 ## Limits worth knowing
 
 - Only employers with public boards are covered. LinkedIn, Internshala and Workday have no open feed, so the site links to them instead of copying them.
-- Coverage leans towards technology companies and the United States. India is included but smaller, which is why live search and "Loosen the search" exist.
+- Coverage leans towards technology companies and the United States. India is a smaller share, covered mainly through Keka, Lever and Himalayas; live search and "Loosen the search" help fill the gaps.
 - A score describes fit on paper. It has not been validated against hiring outcomes.
 - GitHub pauses scheduled workflows after 60 days without a commit. If that happens, re-enable **Refresh job index** in the Actions tab. The site shows when the index was last refreshed.
 

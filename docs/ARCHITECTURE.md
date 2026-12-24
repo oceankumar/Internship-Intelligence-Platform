@@ -42,6 +42,6 @@ frontend/components   one file per page, plus shared pieces
 - The browser calls the Next.js proxy only. It allows a fixed list of routes, refuses cross-site writes, adds the service token, and passes on a hashed caller id for rate limits instead of an IP address.
 - Matching receives skills, work descriptions and country. Name, email and phone stay in the browser.
 - Error logs carry the error type and path, never content; a test enforces this.
-- "Check a job" accepts links only for three known boards and calls their public APIs, so the server can't be pointed at arbitrary addresses.
+- "Check a job" accepts links only for four known boards and calls their public APIs, so the server can't be pointed at arbitrary addresses.
 - Posting text is rendered as text, never as HTML.
 - Sources that rate-limit or challenge automated clients are not scraped.

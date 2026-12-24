@@ -3,47 +3,47 @@
 /* Ink on paper, and one tool: the highlighter.
    yellow marker = you have it, blue marker = close, red pencil = missing. */
 :root {
-  --paper: #f3f4f2;
+  --paper: #ffffff;
   --sheet: #ffffff;
-  --sunk: #eceeea;
-  --ink: #15171a;
-  --ink-2: #4c5157;
-  --ink-3: #5b6168;
-  --line: #dcdfda;
-  --line-2: #c3c8c0;
+  --sunk: #f5f6f3;
+  --ink: #141618;
+  --ink-2: #494e53;
+  --ink-3: #646a70;
+  --line: #e9ebe7;
+  --line-2: #d3d7d0;
   --pen: #1f45e0;
   --pen-soft: #e8edff;
   --mark: #e5fd4f;
   --mark-soft: #f3ffb8;
-  --near: #cadeff;
-  --on-mark: #15171a;
+  --near: #cfe1ff;
+  --on-mark: #141618;
   --miss: #c92a16;
-  --miss-soft: #fdebe7;
+  --miss-soft: #fdf1ee;
   --ok: #1c7a43;
   --bar: #2b2f34;
-  --shadow: 0 1px 2px rgb(21 23 26 / 0.05), 0 8px 24px -12px rgb(21 23 26 / 0.14);
+  --shadow: 0 10px 34px -14px rgb(20 22 24 / 0.2);
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --paper: #111315;
-  --sheet: #1a1d20;
-  --sunk: #23272b;
-  --ink: #eef0ed;
-  --ink-2: #b4bab6;
-  --ink-3: #8d9490;
-  --line: #2c3135;
-  --line-2: #444b50;
-  --pen: #8fa8ff;
-  --pen-soft: #232c4a;
+  --paper: #101213;
+  --sheet: #101213;
+  --sunk: #1a1d1f;
+  --ink: #eceeeb;
+  --ink-2: #b1b7b3;
+  --ink-3: #8f9692;
+  --line: #24282a;
+  --line-2: #3a4043;
+  --pen: #93abff;
+  --pen-soft: #1f2740;
   --mark: #d6ee45;
-  --mark-soft: #414a17;
+  --mark-soft: #3b4316;
   --near: #a3c0ff;
-  --on-mark: #15171a;
+  --on-mark: #141618;
   --miss: #ff8d7b;
-  --miss-soft: #3a201c;
+  --miss-soft: #2c1a17;
   --ok: #6fd097;
   --bar: #d6dad5;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -12px rgb(0 0 0 / 0.6);
+  --shadow: 0 12px 36px -12px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
@@ -88,22 +88,35 @@
   .hl-near { --hl: var(--near); }
   .hl-miss { background: none; padding: 0; margin: 0; color: inherit; text-decoration: underline; text-decoration-color: var(--miss); text-decoration-style: wavy; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .hl-draw { animation: draw 0.7s cubic-bezier(0.3, 0.7, 0.3, 1); }
-  .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 40px; padding: 0 0.95rem; border-radius: 10px; font-weight: 600; font-size: 14.5px; border: 1px solid transparent; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s, transform 0.1s; }
-  .btn:active:not(:disabled) { transform: translateY(1px); }
-  .btn:disabled { opacity: 0.5; }
+  /* Only for things that float above the page. */
+  .pop { background: var(--sheet); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 40px; padding: 0 1rem; border-radius: 999px; font-weight: 600; font-size: 14.5px; border: 1px solid transparent; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s; }
+  .btn:disabled { opacity: 0.45; }
   .btn-ink { background: var(--ink); color: var(--paper); }
   .btn-ink:hover:not(:disabled) { background: var(--ink-2); }
-  .btn-line { background: var(--sheet); border-color: var(--line-2); color: var(--ink); }
-  .btn-line:hover:not(:disabled) { border-color: var(--ink-3); background: var(--sunk); }
-  .btn-quiet { color: var(--ink-2); padding: 0 0.65rem; }
-  .btn-quiet:hover:not(:disabled) { background: var(--sunk); color: var(--ink); }
-  .chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 34px; padding: 0 0.75rem; border-radius: 9px; border: 1px solid var(--line-2); background: var(--sheet); font-size: 14px; font-weight: 500; transition: background-color 0.15s, border-color 0.15s; }
+  .btn-line { border-color: var(--line-2); color: var(--ink); }
+  .btn-line:hover:not(:disabled) { border-color: var(--ink-3); }
+  .btn-quiet { color: var(--ink-2); padding: 0 0.6rem; font-weight: 500; }
+  .btn-quiet:hover:not(:disabled) { color: var(--ink); }
+  .chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14.5px; font-weight: 500; transition: background-color 0.15s, border-color 0.15s; }
   .chip:hover:not(:disabled) { border-color: var(--ink-3); }
   .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .field { width: 100%; border: 1px solid var(--line-2); border-radius: 10px; background: var(--sheet); padding: 0.55rem 0.75rem; color: var(--ink); }
+  /* A filter that is just a word until it is on. */
+  .word { min-height: 32px; font-size: 14px; font-weight: 500; color: var(--ink-3); border-bottom: 1.5px solid transparent; }
+  .word:hover { color: var(--ink); }
+  .word[aria-pressed="true"], .word[aria-selected="true"], .word[aria-current] { color: var(--ink); border-color: var(--ink); }
+  .field { width: 100%; border: 0; border-bottom: 1.5px solid var(--line-2); border-radius: 0; background: transparent; padding: 0.5rem 0; color: var(--ink); transition: border-color 0.15s; }
+  textarea.field { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 0.8rem 0.95rem; }
+  select.field { appearance: none; padding-right: 1.4rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23808080' stroke-width='1.6'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 2px center; text-overflow: ellipsis; }
+  select.field option { background: var(--paper); color: var(--ink); }
   .field::placeholder { color: var(--ink-3); }
-  .field:focus { outline: 2px solid var(--pen); outline-offset: -1px; border-color: transparent; }
+  .field:focus, .field:focus-within { outline: none; border-color: var(--ink); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .more > summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; font-weight: 500; color: var(--ink-2); }
+  .more > summary:hover { color: var(--ink); }
+  .more > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); transition: transform 0.15s; }
+  .more[open] > summary::after { transform: translateY(3px) rotate(225deg); }
   .skeleton { background: var(--sunk); border-radius: 8px; animation: pulse-soft 1.4s ease-in-out infinite; }
   .link { color: var(--pen); font-weight: 500; text-underline-offset: 3px; }
   .link:hover { text-decoration: underline; }
