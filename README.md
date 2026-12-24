@@ -32,16 +32,16 @@ It runs on free tiers with no database and no API keys. Your résumé is parsed 
 
 ```mermaid
 flowchart LR
-  subgraph Every six hours, GitHub Actions
-    B[Greenhouse, Lever, Ashby, Keka,<br/>SmartRecruiters, Workable boards] --> E
-    F[Himalayas, Simplify, Remotive,<br/>HN and other feeds] --> E
-    E[Enrich: skills, pay, years,<br/>visa, location] --> D[Merge duplicates] --> I[Embed and index]
+  subgraph crawl ["Every six hours, on GitHub Actions"]
+    B["Greenhouse, Lever, Ashby, Keka,<br/>SmartRecruiters, Workable boards"] --> E
+    F["Himalayas, Simplify, Remotive,<br/>HN and other feeds"] --> E
+    E["Enrich: skills, pay, years,<br/>visa, location"] --> D["Merge duplicates"] --> I["Embed and index"]
   end
-  I -->|versioned files| R[(GitHub release)]
-  R -->|loaded into memory| A[FastAPI on Vercel]
-  L[Live web search] --> A
-  A <--> N[Next.js]
-  N <--> S[(Browser storage)]
+  I -->|versioned files| R[("GitHub release")]
+  R -->|loaded into memory| A["FastAPI on Vercel"]
+  L["Live web search"] --> A
+  A <--> N["Next.js"]
+  N <--> S[("Browser storage")]
 ```
 
 | Part | Choice | Why |
