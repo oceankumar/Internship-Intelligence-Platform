@@ -40,6 +40,7 @@ app = FastAPI(title="InternAI API", version="4.0.0", docs_url="/api/docs" if set
 app.add_middleware(GZipMiddleware, minimum_size=1200)
 store = Store(settings)
 
+FLOOR = 40
 LIMITS = {"/api/resume": (20, 60), "/api/live": (20, 60), "/api/check": (20, 60), "/api/match": (60, 60)}
 _hits: dict[tuple[str, str], deque] = defaultdict(deque)
 
@@ -279,7 +280,8 @@ async def match(body: MatchIn):
 
     def work() -> dict:
         ranked, stats = matcher.match(person, body.liked, body.hidden, 1500)
-        results = ranked[: body.limit]
+        # Past this point a role isn't worth anyone's time; keep a few so an odd search is never blank.
+        results = [r for r in ranked if r["score"] >= FLOOR][: body.limit] or ranked[:8]
         good = sum(r["score"] >= GOOD for r in ranked)
         gaps, scope = skill_gaps(matcher.index, person, ranked), "search"
         if gaps["pool"] < 60 and person.countries:

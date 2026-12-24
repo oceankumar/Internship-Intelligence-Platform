@@ -22,6 +22,7 @@ def test_upload_to_match_to_detail_to_kit(client):
     result = client.post("/api/match", json={"profile": slim(profile), "prefs": PREFS}).json()
     assert result["jobs"] and result["stats"]["ms"] < 3000 and result["gaps"]["pool"] > 0
     assert all(w["gain"] > 0 for w in result["widen"])
+    assert min(j["score"] for j in result["jobs"]) >= 40 or len(result["jobs"]) <= 8
     job = next(j for j in result["jobs"] if not j["thin"])
     skills = [s["name"] for s in profile["skills"]]
     detail = client.post(f"/api/jobs/{job['id']}", json={"skills": skills}).json()

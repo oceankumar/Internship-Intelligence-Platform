@@ -408,7 +408,7 @@ def suggest_roles(skills: list[dict], experience: list[dict], projects: list[dic
         if len(present) >= 2 or votes.get(role.id, 0) > 0.6:
             scored.append((score, role, present))
     scored.sort(key=lambda x: -x[0])
-    return [{"id": r.id, "title": r.label, "score": round(min(1.0, s / 2), 2), "because": because} for s, r, because in scored[:6] if s > 0.35]
+    return [{"id": r.id, "title": r.label, "score": round(min(1.0, s / 2), 2), "because": because} for s, r, because in scored[:6] if s > 0.6]
 
 
 def chunks(sections: dict, skills: list[dict], experience: list[dict], projects: list[dict]) -> list[dict]:
