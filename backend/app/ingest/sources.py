@@ -179,8 +179,8 @@ async def himalayas_search(http: Http, pages: int = 1, **params) -> list[dict]:
 
 
 async def himalayas(http: Http) -> list[dict]:
-    parts = await asyncio.gather(himalayas_search(http, 30, employment_type="Intern"), himalayas_search(http, 25, country="India", sort="recent"),
-                                 himalayas_search(http, 10, seniority="Entry-level", sort="recent"), return_exceptions=True)
+    parts = await asyncio.gather(himalayas_search(http, 10, country="India", employment_type="Intern"), himalayas_search(http, 25, employment_type="Intern"),
+                                 himalayas_search(http, 22, country="India", sort="recent"), himalayas_search(http, 8, seniority="Entry-level", sort="recent"), return_exceptions=True)
     rows = [row for p in parts if isinstance(p, list) for row in p]
     if not rows:
         raise RuntimeError("no data")
