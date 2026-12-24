@@ -99,3 +99,7 @@ cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 - GitHub pauses scheduled workflows after 60 days without a commit. If that happens, re-enable **Refresh job index** in the Actions tab. The site shows when the index was last refreshed.
 
 The previous version is tagged [`v3-legacy`](https://github.com/oceankumar/Internship-Intelligence-Platform/tree/v3-legacy), with its documents in [docs/archive](docs/archive).
+
+## Licence
+
+[MIT](LICENSE). The bundled embedding model is by MinishLab, also [MIT](backend/app/engine/model/LICENSE). Job postings, including those in `backend/seed`, belong to the employers who wrote them and are not covered by this licence.
