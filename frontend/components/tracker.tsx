@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { place, STAGES } from "../lib/format";
 import { useSaved } from "../lib/store";
 import type { Stage, Tracked } from "../lib/types";
+import { printPdf } from "../lib/doc";
+import { Paper } from "./paper";
 import { Notice, Page } from "./ui";
 
 const ORDER = Object.keys(STAGES) as Stage[];
@@ -14,6 +16,7 @@ const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 export function Tracker() {
   const { ready, tracked, patchTracked, untrack, restore } = useSaved();
+  const profile = useSaved((x) => x.profile), [compare, setCompare] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null), [drag, setDrag] = useState<string | null>(null), [over, setOver] = useState<Stage | null>(null), [note, setNote] = useState("");
   const file = useRef<HTMLInputElement>(null);
   if (!ready) return null;
@@ -29,6 +32,8 @@ export function Tracker() {
       restore(good); setNote(`Restored ${Object.keys(good).length} roles.`);
     } catch { setNote("That isn't a tracker backup from InternAI."); }
   };
+  const side = compare ? tracked[compare] : null;
+  if (side?.version) return <Page wide title="Side by side" lead={`${side.job.title}, ${side.job.company}`} actions={<button className="btn btn-line" onClick={() => setCompare(null)}>Back to tracker</button>}><div className="grid gap-8 lg:grid-cols-2"><div><h2 className="mb-3 font-semibold">Your resume now</h2>{profile ? <Paper text={profile.text} /> : <p className="text-ink-2">Your resume isn’t loaded.</p>}</div><div><h2 className="mb-3 font-semibold">Sent with this job</h2><Paper text={side.version.text} /></div></div></Page>;
   const quiet = "btn btn-line btn-sm";
   return (
     <Page wide={all.length > 0} title="Tracker" actions={<>
@@ -48,13 +53,14 @@ export function Tracker() {
                   {cards.map((t) => (
                     <li key={t.job.id} id={`card-${t.job.id}`} draggable onDragStart={() => setDrag(t.job.id)} onDragEnd={() => { setDrag(null); setOver(null); }} className={`py-3.5 ${drag === t.job.id ? "opacity-40" : ""}`}>
                       <button className="block w-full text-left" aria-expanded={open === t.job.id} onClick={() => setOpen(open === t.job.id ? null : t.job.id)}>
-                        <span className="block font-semibold leading-snug">{t.job.title}</span><span className="mt-0.5 block text-[14.5px] text-ink-2">{t.job.company}</span>{t.follow && <span className={`mt-0.5 block text-[13.5px] ${t.follow <= today ? "text-miss" : "text-ink-3"}`}>Follow up {t.follow}</span>}
+                        <span className="block font-semibold leading-snug">{t.job.title}</span><span className="mt-0.5 block text-[14.5px] text-ink-2">{t.job.company}</span>{t.version && <span className="mt-0.5 block text-[13.5px] text-ink-3">Tailored resume saved</span>}{t.follow && <span className={`mt-0.5 block text-[13.5px] ${t.follow <= today ? "text-miss" : "text-ink-3"}`}>Follow up {t.follow}</span>}
                       </button>
                       {open === t.job.id && (
                         <div className="mt-4 grid gap-4 text-[14.5px]">
                           <label className="font-medium">Stage<select className="field" value={t.stage} onChange={(e) => patchTracked(t.job.id, { stage: e.target.value as Stage })}>{ORDER.map((s) => <option key={s} value={s}>{STAGES[s]}</option>)}</select></label>
                           <label className="font-medium">Follow up on<input type="date" className="field" value={t.follow} onChange={(e) => patchTracked(t.job.id, { follow: e.target.value })} /></label>
                           <label className="grid gap-1.5 font-medium">Notes<textarea className="field resize-y font-normal" rows={3} maxLength={3000} value={t.note} onChange={(e) => patchTracked(t.job.id, { note: e.target.value })} /></label>
+                          {t.version && <div className="grid gap-2"><p className="font-medium">Resume you sent</p><p className="break-all text-ink-2">{t.version.name}, {t.version.edits} edits</p><div className="flex flex-wrap gap-2"><button className="btn btn-line btn-sm" onClick={() => printPdf(t.version!.text, "modern")}>PDF</button><button className="btn btn-line btn-sm" onClick={() => setCompare(t.job.id)}>Compare</button></div></div>}
                           <div className="flex flex-wrap items-center justify-between gap-2">{t.job.url ? <a className="btn btn-line btn-sm" href={t.job.url} target="_blank" rel="noopener">Open posting</a> : <span />}<button className="btn btn-quiet btn-sm" aria-label={`Remove ${t.job.title}`} onClick={() => untrack(t.job.id)}>Remove</button></div>
                         </div>
                       )}

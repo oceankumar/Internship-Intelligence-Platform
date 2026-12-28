@@ -1,5 +1,6 @@
 "use client";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ApiError, mySkills, post } from "../lib/api";
 import { ago, day, LEVELS, MEANING, MODES, place, SOURCES, STAGES, TYPES } from "../lib/format";
@@ -119,6 +120,7 @@ export function JobDetail({ job, onBack, onHide, onOpenSimilar }: { job: Match; 
       <p className="mt-2 text-ink-3">{[...facts, job.posted ? `Posted ${ago(job.posted)}` : null].filter(Boolean).join(" · ")}</p>
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {job.url && <a className="btn btn-ink" href={job.url} target="_blank" rel="noopener">Apply<ArrowUpRight size={16} /></a>}
+        <Link className="btn btn-line" href={`/tailor?job=${job.id}`} onClick={() => { if (job.live && job.text) sessionStorage.setItem(`job:${job.id}`, JSON.stringify({ title: job.title, company: job.company, text: job.text })); }}>Tailor my resume</Link>
         <StagePicker job={job} />
         {onHide && <button className="btn btn-quiet" onClick={onHide}>Not for me</button>}
       </div>
