@@ -72,3 +72,6 @@ supabase/.temp/
 # Built index and test output
 dist-index/
 frontend/test-results/
+
+# Private working notes
+CONTEXT.md

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import logging
 import re
 import secrets
@@ -15,10 +17,10 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from . import live
+from . import jobcheck, live
 from .config import get_settings
 from .engine.gaps import GOOD, skill_gaps
 from .engine.geo import COUNTRIES
@@ -29,6 +31,7 @@ from .engine.posting import dedupe_key, enrich
 from .engine.resume import MAX_CHARS, ResumeError, extract_text, parse_resume
 from .engine.review import review
 from .engine.roles import ROLES, TITLE_SUGGESTIONS, classify_title
+from .engine.tailor import apply, draft, edit_docx, make_docx, suggest, tidy
 from .engine.taxonomy import LOW_SIGNAL, SKILLS, find_skills, transfer
 from .ingest.sources import BOARDS, FEEDS, LABELS
 from .insights import insights
@@ -41,7 +44,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1200)
 store = Store(settings)
 
 FLOOR = 40
-LIMITS = {"/api/resume": (20, 60), "/api/live": (20, 60), "/api/check": (20, 60), "/api/match": (60, 60)}
+LIMITS = {"/api/tailor": (40, 60), "/api/docx": (20, 60), "/api/verify": (20, 60), "/api/build": (40, 60), "/api/resume": (20, 60), "/api/live": (20, 60), "/api/check": (20, 60), "/api/match": (60, 60)}
 _hits: dict[tuple[str, str], deque] = defaultdict(deque)
 
 
@@ -389,6 +392,155 @@ async def kit(body: KitIn):
     profile["contact"] = {"name": None}
     detail = (await asyncio.to_thread(matcher.score_external, [job], person))[0]
     return build_kit(profile, job, detail, matcher.embedder)
+
+
+class JobIn(BaseModel):
+    id: Annotated[str, Field(max_length=16)] = ""
+    title: Annotated[str, Field(max_length=160)] = ""
+    company: Annotated[str, Field(max_length=80)] = ""
+    text: Annotated[str, Field(max_length=30_000)] = ""
+    link: Annotated[str, Field(max_length=600)] = ""
+
+
+class TailorIn(BaseModel):
+    text: Annotated[str, Field(min_length=40, max_length=MAX_CHARS)]
+    job: JobIn | None = None
+    prefs: Prefs = Prefs()
+    own: list[Annotated[str, Field(max_length=60)]] = Field(default_factory=list, max_length=30)
+
+
+async def job_of(body: JobIn) -> dict:
+    """A posting from the index, a supported board link, or pasted text."""
+    index = (await store.ready()).index
+    if body.id in index.by_id:
+        return index.jobs[index.by_id[body.id]] | {"text": await store.text(body.id)}
+    if body.link:
+        listed = jobcheck.lookup(index, body.link)
+        if listed:
+            return listed | {"text": await store.text(listed["id"])}
+        try:
+            found = await live.from_link(body.link)
+        except Exception:
+            found = None
+        if not found:
+            raise HTTPException(422, "That link can't be read. Paste the job description instead.")
+        return found
+    if len(body.text.split()) < 20:
+        raise HTTPException(422, "Paste the full job description, at least a few sentences.")
+    title = body.title.strip() or next((x.strip() for x in body.text.splitlines() if len(x) < 120 and classify_title(x[:120])), "") or "This role"
+    job = enrich({"title": title, "company": body.company.strip() or "Pasted job", "url": "https://example.com/pasted", "source": "pasted", "locations": [], "text": body.text})
+    if not job:
+        raise HTTPException(422, "This couldn't be read as a job description in English.")
+    return job | {"id": "pasted", "also": [], "openings": 1, "url": ""}
+
+
+@app.post("/api/tailor")
+async def tailor(body: TailorIn):
+    """Suggested edits, and what the resume scores before and after all of them."""
+    matcher = await store.ready()
+    job = await job_of(body.job) if body.job else None
+
+    def work() -> dict:
+        text = tidy(body.text)
+        before = parse_resume(text)
+        edits = suggest(text, before, job, body.own)
+        after_text = apply(text, edits)
+        after = parse_resume(after_text)
+
+        def scores(profile: dict) -> dict:
+            result = {"ats": review(profile)["score"]}
+            if job:
+                person = make_person(profile | {"suggested": profile["suggested"]}, body.prefs.model_dump(), matcher.embedder)
+                result["job"] = matcher.score_external([job], person)[0]
+            return result
+
+        first, last = scores(before), scores(after)
+        strength = {s["name"] for s in before["skills"]}
+        missing = [s for s in job["need"] if s not in strength and s not in LOW_SIGNAL and s not in body.own] if job else []
+        return {"text": text, "edits": edits, "before": first, "after": last, "missing": missing[:8],
+                "job": {"id": job["id"], "title": job["title"], "company": job["company"], "url": job["url"], "need": job["need"], "text": job["text"][:9000]} if job else None}
+
+    return await asyncio.to_thread(work)
+
+
+class EditIn(BaseModel):
+    before: Annotated[str, Field(max_length=3000)]
+    after: Annotated[str, Field(max_length=3000)]
+
+
+class DocIn(BaseModel):
+    file: Annotated[str, Field(max_length=5_400_000)] = ""
+    text: Annotated[str, Field(max_length=MAX_CHARS)] = ""
+    edits: list[EditIn] = Field(default_factory=list, max_length=200)
+
+
+WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@app.post("/api/docx")
+async def docx(body: DocIn):
+    """The person's own Word file with only the words changed, or a clean one made from text."""
+    try:
+        if body.file:
+            data, landed = await asyncio.to_thread(edit_docx, base64.b64decode(body.file, validate=True), [e.model_dump() for e in body.edits])
+        elif body.text.strip():
+            data, landed = await asyncio.to_thread(make_docx, body.text), len(body.edits)
+        else:
+            raise HTTPException(422, "There is no resume to put in the file.")
+    except HTTPException:
+        raise
+    except (binascii.Error, Exception):
+        raise HTTPException(422, "That Word file couldn't be edited. Download a clean copy instead.") from None
+    return Response(data, media_type=WORD, headers={"X-Edits": str(landed)})
+
+
+class BuiltItem(BaseModel):
+    title: Short = ""
+    org: Short = ""
+    dates: Short = ""
+    notes: Annotated[str, Field(max_length=3000)] = ""
+
+
+class BuildIn(BaseModel):
+    name: Short = ""
+    target: Short = ""
+    city: Short = ""
+    phone: Short = ""
+    email: Short = ""
+    link: Short = ""
+    study: Annotated[str, Field(max_length=2000)] = ""
+    skills: Annotated[str, Field(max_length=2000)] = ""
+    work: list[BuiltItem] = Field(default_factory=list, max_length=8)
+    projects: list[BuiltItem] = Field(default_factory=list, max_length=8)
+
+
+@app.post("/api/build")
+async def build_resume(body: BuildIn):
+    text = draft(body.model_dump())
+    profile = parse_resume(text)
+    return profile | {"review": review(profile), "sample": False}
+
+
+class VerifyIn(BaseModel):
+    text: Annotated[str, Field(min_length=8, max_length=8000)]
+
+
+@app.post("/api/verify")
+async def verify(body: VerifyIn):
+    index = (await store.ready()).index
+    links, signs = jobcheck.read_message(body.text)
+    out = {"signs": signs, "link": links[0] if links else None, "status": "no-link", "job": None, "seen": index.info["built_at"]}
+    for link in links:
+        job = jobcheck.lookup(index, link)
+        if not job:
+            try:
+                job = await live.from_link(link)
+            except Exception:
+                job = None
+        if job:
+            return out | {"link": link, "status": "found", "job": public_job(job)}
+        out["status"] = {"board": "not-found", "listing": "listing", "short": "short", "other": "unknown"}[jobcheck.kind(link)]
+    return out
 
 
 @app.get("/api/insights")

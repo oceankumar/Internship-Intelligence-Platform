@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-const ROUTES = /^(status|options|insights|resume|match|live|check|kit|samples\/[a-z]+|jobs\/[a-z0-9]{1,16})$/;
+const ROUTES = /^(status|options|insights|resume|match|live|check|kit|tailor|docx|build|verify|samples\/[a-z]+|jobs\/[a-z0-9]{1,16})$/;
 const CACHED = /^(status|options|insights|samples\/)/;
 const MAX_BODY = 4_000_000;
 
