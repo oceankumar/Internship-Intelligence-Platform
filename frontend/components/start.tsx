@@ -1,41 +1,26 @@
 "use client";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, mySkills } from "../lib/api";
-import { number, plural, SENIORITY } from "../lib/format";
-import { useApi } from "../lib/hooks";
+import { plural, SENIORITY } from "../lib/format";
+import { dropOriginal, keepOriginal } from "../lib/files";
 import { emptyPrefs, useSaved } from "../lib/store";
-import type { Profile, Status } from "../lib/types";
+import type { Profile } from "../lib/types";
 import { guessPrefs, PrefsForm } from "./prefs";
-import { Notice, Score, Spinner } from "./ui";
+import { Notice, Page, Spinner } from "./ui";
 
 export function Start() {
-  const saved = useSaved(), router = useRouter(), { data } = useApi<Status>("status");
+  const saved = useSaved(), router = useRouter();
   const [draft, setDraft] = useState<Profile | null>(null);
   useEffect(() => { router.prefetch("/matches"); }, [router]);
   const accept = (profile: Profile) => { saved.setProfile(profile); saved.setPrefs(guessPrefs(profile, emptyPrefs)); setDraft(profile); window.scrollTo(0, 0); };
   if (draft) return <Confirm profile={draft} onBack={() => setDraft(null)} onGo={() => router.push("/matches")} />;
   return (
-    <div className="mx-auto max-w-[720px] px-5 pt-10 sm:px-8 sm:pt-20">
-      <h1 className="text-[42px] font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-[62px]">Your resume, read against {data ? <span className="hl hl-draw whitespace-nowrap">{number(data.jobs)} open roles</span> : <span className="whitespace-nowrap">every open role</span>}</h1>
-      <p className="mb-9 mt-5 text-[18px] text-ink-2 sm:text-[19px]">See which internships and jobs fit you, and why.</p>
+    <Page title="Start with your resume" lead="Upload it once. We’ll find your best-fit jobs, tailor it to each one, and help you fill the applications.">
       <Upload onProfile={accept} />
-      {saved.ready && saved.profile && <Link href="/matches" className="btn btn-ink mt-6">Back to {saved.profile.contact.name ? `${saved.profile.contact.name.split(" ")[0]}’s` : "your"} matches<ArrowRight size={16} /></Link>}
-      <section aria-label="How scores work" className="mt-20 border-t border-line pt-10 sm:mt-24">
-        <h2 className="text-[23px] font-bold tracking-[-0.02em]">Every job gets a match score</h2>
-        <div className="mt-6 flex items-center gap-6">
-          <Score value={86} verdict="strong" size="lg" />
-          <p className="max-w-[34ch] text-[17px] text-ink-2">How well the job fits your resume, out of 100. Higher is better.</p>
-        </div>
-        <ul className="mt-9 grid gap-3 text-[17px] sm:grid-cols-3">
-          <li><span className="hl">React</span> <span className="text-ink-2">you have it</span></li>
-          <li><span className="hl hl-near">Vue.js</span> <span className="text-ink-2">you&rsquo;re close</span></li>
-          <li><span className="hl-miss">Docker</span> <span className="text-ink-2">you&rsquo;re missing it</span></li>
-        </ul>
-      </section>
-    </div>
+      <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-8"><p className="text-ink-2">No resume yet?</p><Link href="/builder" className="btn btn-line">Build one free</Link>{saved.ready && saved.profile && <Link href="/matches" className="btn btn-quiet">Back to {saved.profile.contact.name ? `${saved.profile.contact.name.split(" ")[0]}’s` : "your"} matches</Link>}</div>
+    </Page>
   );
 }
 
@@ -50,12 +35,12 @@ export function Upload({ onProfile }: { onProfile: (p: Profile) => void }) {
   const pick = (f?: File | null) => {
     if (!f) return;
     if (f.size > 4_000_000) return setError("That file is over 4 MB. Export a smaller PDF and try again.");
-    run("Reading your resume", () => send(f, f.name));
+    run("Reading your resume", async () => { const p = await send(f, f.name); await keepOriginal({ name: f.name, bytes: await f.arrayBuffer() }); return p; });
   };
   return (
     <section aria-label="Add your resume">
       {pasting ? (
-        <form onSubmit={(e) => { e.preventDefault(); run("Reading your resume", () => send(text, "resume.txt")); }}>
+        <form onSubmit={(e) => { e.preventDefault(); run("Reading your resume", async () => { const p = await send(text, "resume.txt"); await dropOriginal(); return p; }); }}>
           <label htmlFor="paste" className="mb-2 block font-semibold">Paste your resume</label>
           <textarea id="paste" autoFocus className="field h-60 resize-y" value={text} onChange={(e) => setText(e.target.value)} />
           <div className="mt-3 flex gap-2"><button className="btn btn-ink" disabled={!!busy || text.trim().length < 60}>{busy ? <><Spinner />{busy}</> : "Continue"}</button><button type="button" className="btn btn-quiet" onClick={() => setPasting(false)}>Upload a file instead</button></div>

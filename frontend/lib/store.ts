@@ -2,13 +2,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { ApiError, post, slim } from "./api";
-import type { Job, Match, MatchResponse, Prefs, Profile, Stage, Tracked } from "./types";
+import { dropOriginal } from "./files";
+import type { Job, Match, MatchResponse, Prefs, Profile, Stage, Tracked, Version } from "./types";
 
 export const emptyPrefs: Prefs = { titles: [], types: ["internship"], countries: [], cities: [], modes: [], needs_visa: false, seniority: null, extra_skills: [], removed_skills: [] };
 
 interface Saved {
   profile: Profile | null; prefs: Prefs; tracked: Record<string, Tracked>; hidden: string[]; visit: number; lastVisit: number; ready: boolean;
-  setProfile: (p: Profile) => void; setPrefs: (p: Partial<Prefs>) => void; track: (job: Job & { score?: number }, stage?: Stage) => void; untrack: (id: string) => void;
+  setProfile: (p: Profile) => void; updateProfile: (p: Profile) => void; keepVersion: (id: string, v: Version) => void; setPrefs: (p: Partial<Prefs>) => void; track: (job: Job & { score?: number }, stage?: Stage) => void; untrack: (id: string) => void;
   patchTracked: (id: string, patch: Partial<Pick<Tracked, "stage" | "note" | "follow">>) => void; hide: (id: string) => void; unhide: (id: string) => void; restore: (t: Record<string, Tracked>) => void; wipe: () => void;
 }
 
@@ -18,6 +19,8 @@ export const useSaved = create<Saved>()(
     (set) => ({
       profile: null, prefs: emptyPrefs, tracked: {}, hidden: [], visit: 0, lastVisit: 0, ready: false,
       setProfile: (profile) => set((s) => ({ profile, prefs: { ...s.prefs, extra_skills: [], removed_skills: [], seniority: null } })),
+      updateProfile: (profile) => set({ profile }),
+      keepVersion: (id, version) => set((s) => s.tracked[id] ? { tracked: { ...s.tracked, [id]: { ...s.tracked[id], version, updated: Date.now() } } } : {}),
       setPrefs: (patch) => set((s) => ({ prefs: { ...s.prefs, ...patch } })),
       track: (full, stage = "saved") => set((s) => {
         // Keep the listing, not the description or the score breakdown: browser storage is small.
@@ -31,7 +34,7 @@ export const useSaved = create<Saved>()(
       hide: (id) => set((s) => ({ hidden: [...s.hidden.filter((h) => h !== id), id].slice(-500) })),
       unhide: (id) => set((s) => ({ hidden: s.hidden.filter((h) => h !== id) })),
       restore: (tracked) => set((s) => ({ tracked: { ...s.tracked, ...tracked } })),
-      wipe: () => { useSearch.getState().reset(); set({ profile: null, prefs: emptyPrefs, tracked: {}, hidden: [], lastVisit: 0 }); },
+      wipe: () => { useSearch.getState().reset(); dropOriginal(); set({ profile: null, prefs: emptyPrefs, tracked: {}, hidden: [], lastVisit: 0 }); },
     }),
     {
       name: "internai.v4", version: 1,

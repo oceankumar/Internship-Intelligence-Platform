@@ -42,7 +42,11 @@ export interface Kit {
   questions: { skill: string | null; question: string; gap: boolean }[]; prepare: { skill: string; learn: string }[]; letter: string; message: string;
 }
 export type Stage = "saved" | "applied" | "interview" | "offer" | "closed";
-export interface Tracked { job: Job & { score?: number }; stage: Stage; added: number; updated: number; note: string; follow: string }
+export interface Version { name: string; text: string; saved: number; edits: number }
+export interface Tracked { job: Job & { score?: number }; stage: Stage; added: number; updated: number; note: string; follow: string; version?: Version }
+export interface Edit { id: string; kind: "summary" | "bullet" | "skills"; before: string; after: string; why: string; check: boolean }
+export interface Tailored { text: string; edits: Edit[]; before: { ats: number; job?: Match }; after: { ats: number; job?: Match }; missing: string[]; job: { id: string; title: string; company: string; url: string; need: string[]; text: string } | null }
+export interface Verdicted { status: "found" | "not-found" | "listing" | "short" | "unknown" | "no-link"; link: string | null; job: Job | null; seen: number; signs: { sign: string; why: string; quote: string }[] }
 export interface Status {
   jobs: number; internships: number; companies: number; countries: number; built_at: number; raw: number; crawl_seconds: number; origin: string; skills: number; roles: number; boards: number; feeds: number;
   sources: { id: string; name: string; listed: number; seen: number; boards: number | null; failed: number }[];

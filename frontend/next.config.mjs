@@ -2,7 +2,7 @@
 const nextConfig = {
   poweredByHeader: false,
   async redirects() {
-    const moved = { discover: "matches", saved: "tracker", applications: "tracker", insights: "market", sources: "how-it-works", about: "how-it-works", profile: "resume" };
+    const moved = { discover: "matches", saved: "tracker", applications: "tracker", insights: "market", sources: "how-it-works", about: "how-it-works", profile: "ats", resume: "ats", check: "tailor", features: "", extension: "copilot" };
     return Object.entries(moved).map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true }));
   },
   async headers() {

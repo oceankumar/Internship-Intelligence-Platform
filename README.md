@@ -1,6 +1,6 @@
 # InternAI
 
-**Upload your resume, say what you want, and see which open internships and jobs fit, with the reasons shown.**
+**Find the jobs that fit your resume, tailor it to each one, and fill the application.** Free, no sign-up.
 
 [Live site](https://internai-xi.vercel.app) · [How it works](https://internai-xi.vercel.app/how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [Interview notes](docs/RESUME_NOTES.md)
 
@@ -19,12 +19,12 @@
 
 ## What it does
 
-- **Reads your resume** (PDF, DOCX or text) into a profile that knows which skills you have *used* and which you only *list*.
-- **Searches real openings:** more than 1,250 company job boards and 8 public feeds are crawled every six hours, and a live search checks the web while you wait.
-- **Ranks and explains:** every role gets a score out of 100, split into skills, role, similar work, level and location. The posting itself is marked up: yellow for what you have, blue for near misses, red for gaps.
-- **Says what to do next:** which skill would turn the most roles into good matches, which resume bullets to lead with, a draft letter built from your own facts, and likely interview questions.
-- **Checks any job** you paste in, including a warning for wording common in scams.
-- **Tracks applications** on a board with notes and follow-up dates.
+- **Finds your best fit.** About 27,000 open roles from more than 1,250 company job boards and 8 public feeds, refreshed every six hours, plus a live search. Each gets a score out of 100 with the reasons shown.
+- **Tailors your own resume.** Pick or paste a job and get edits line by line, to keep or dismiss. Upload a Word file and only the words change; the design stays.
+- **Never makes things up.** Edits reword, reorder or surface what is already there. A test checks that no number, employer or unconfirmed skill is ever added.
+- **Fills applications.** A [Chrome extension](extension) fills forms from your resume and learns your answers. It runs only where you click it, stays off LinkedIn, and never presses submit.
+- **Scores your resume** the way hiring software reads it, with one-click fixes and the score you would reach.
+- **Builds a first resume** from five questions, checks whether **a job is real**, and **tracks** each application with the resume you sent.
 
 It runs on free tiers with no database and no API keys. Your resume is parsed in memory and never stored; everything personal stays in your browser.
 
@@ -89,9 +89,16 @@ cd backend && .venv/bin/python -m pytest -q
 cd frontend && npm run build && PYTHON=../backend/.venv/bin/python npm run e2e
 ```
 
-124 backend tests, and 26 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
+139 backend tests, and 34 browser tests on desktop and phone that include WCAG 2.1 AA scans of every page in light and dark.
+
+## The extension
+
+`extension/` is plain JavaScript with no build step. In Chrome, open `chrome://extensions`, turn on Developer mode and choose **Load unpacked**. After changing it, run `scripts/pack-extension.sh` to refresh the download on the site.
 
 ## Limits worth knowing
+
+- The extension fills common field types well. Custom dropdowns, date pickers and forms inside frames are left for you, and it says which.
+- Without an AI key, tailoring follows writing rules and a skills graph, so its edits are careful, not creative.
 
 - Only employers with public boards are covered. LinkedIn, Internshala and Workday have no open feed, so the site links to them instead of copying them.
 - Coverage leans towards technology companies and the United States. India is a smaller share, covered mainly through Keka, Lever and Himalayas; live search and "Loosen the search" help fill the gaps.
