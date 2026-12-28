@@ -45,3 +45,17 @@ frontend/components   one file per page, plus shared pieces
 - "Check a job" accepts links only for four known boards and calls their public APIs, so the server can't be pointed at arbitrary addresses.
 - Posting text is rendered as text, never as HTML.
 - Sources that rate-limit or challenge automated clients are not scraped.
+
+## Tailoring and Word files
+
+`app/engine/tailor.py` proposes edits against single lines of a tidied resume: stronger openings, the posting's spelling of a skill already present, asked-for skills first, and proven skills missing from the list. Accepting an edit is a text replacement, so the resume is simply parsed and scored again. For Word files, the changed characters are swapped inside the existing runs, which keeps fonts, colours, tables and columns. The original stays in the browser (IndexedDB) and passes through the server in memory.
+
+## The extension
+
+Manifest V3 with `activeTab`, `scripting` and `storage` only. `fill.js` works out what each field asks from its labels, answers from the resume or earlier answers (word overlap of at least 70%), and writes through the native setter so React and Vue notice. Personal questions and pay are never guessed, and pay is never remembered.
+
+## Landing page
+
+`components/landing`: scenes derive everything from elapsed time, so they pause off screen and show their final state when motion is reduced. The character is one element moved by a single animation frame loop: timed cues in the hero, then the nearest `data-perch` as the page scrolls.
+
+Numbers shown there are measured: 13 fields in 0.6 s is the extension on `/demo-form` after learning; the tailoring time is a median request to the live site.

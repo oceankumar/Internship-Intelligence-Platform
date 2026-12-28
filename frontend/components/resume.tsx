@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, ApiError, mySkills, post } from "../lib/api";
 import { applyEdits, diff, printPdf } from "../lib/doc";
-import { downloadWord } from "../lib/files";
+import { downloadWord, dropOriginal, fixOriginal, getOriginal } from "../lib/files";
 import { plural } from "../lib/format";
 import { useApi } from "../lib/hooks";
 import { emptyPrefs, useSaved, useSearch } from "../lib/store";
@@ -59,14 +59,15 @@ function QuickFixes({ profile }: { profile: Profile }) {
     if (!plan) return; setBusy(ids[0]); setError("");
     try {
       const p = await api<Profile>("resume?filename=resume.txt", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: applyEdits(plan.text, plan.edits.filter((e) => ids.includes(e.id))) });
+      await fixOriginal(plan.edits.filter((e) => ids.includes(e.id))).catch(() => dropOriginal());
       updateProfile({ ...p, pages: profile.pages, contact: { ...p.contact, linkedin: p.contact.linkedin || profile.contact.linkedin, github: p.contact.github || profile.contact.github } });
     } catch (e) { setError(e instanceof ApiError ? e.message : "That didn't work. Try again."); } finally { setBusy(""); }
   };
   if (!plan) return null;
-  if (!plan.edits.length) return <div className="mt-7 flex flex-wrap gap-2"><Link className="btn btn-ink" href="/tailor">Tailor it to a job</Link><button className="btn btn-line" onClick={() => printPdf(profile.text, "modern")}>Download PDF</button><button className="btn btn-line" onClick={() => downloadWord("Resume.docx", profile.text, [], null).catch((e) => setError(e.message))}>Download Word</button>{error && <Notice tone="bad">{error}</Notice>}</div>;
+  if (!plan.edits.length) return <div className="mt-7 flex flex-wrap gap-2"><Link className="btn btn-ink" href="/tailor">Tailor it to a job</Link><button className="btn btn-line" onClick={() => printPdf(profile.text, "modern")}>Download PDF</button><button className="btn btn-line" onClick={() => getOriginal().then((o) => downloadWord("Resume.docx", profile.text, [], o)).catch((e) => setError(e.message))}>Download Word</button>{error && <Notice tone="bad">{error}</Notice>}</div>;
   return (
     <div className="mt-9"><div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-[19px] font-bold">{plural(plan.edits.length, "one-click fix", "one-click fixes")}{plan.after.ats > plan.before.ats && <span className="font-normal text-ink-2">. You’d reach <b className="hl font-bold">{plan.after.ats}</b></span>}</h2><button className="btn btn-ink" disabled={!!busy} onClick={() => run(plan.edits.map((e) => e.id))}>{busy ? <Spinner /> : null}Fix all</button></div>
-      <ul className="mt-4 divide-y divide-line border-y border-line">{plan.edits.map((e) => <li key={e.id} className="flex items-start justify-between gap-5 py-4"><div><p className="leading-relaxed">{diff(e.before.replace(/^[•\-*]\s*/, ""), e.after.replace(/^[•\-*]\s*/, "")).map(([t, k], i) => k === "same" ? t : k === "out" ? <del key={i} className="text-miss">{t}</del> : <ins key={i} className="hl no-underline">{t}</ins>)}</p><p className="mt-1 text-[14px] text-ink-3">{e.why}{e.check && ". Keep it only if it’s true"}</p></div><button className="btn btn-line btn-sm shrink-0" disabled={!!busy} onClick={() => run([e.id])}>Fix</button></li>)}</ul>
+      <ul className="mt-4 divide-y divide-line border-y border-line">{plan.edits.map((e) => <li key={e.id} className="flex items-start justify-between gap-5 py-4"><div><p className="leading-relaxed">{diff(e.before.replace(/^[•\-*]\s*/, ""), e.after.replace(/^[•\-*]\s*/, "")).map(([t, k], i) => k === "same" ? t : k === "out" ? <del key={i} className="mr-1 text-miss">{t}</del> : <ins key={i} className="hl no-underline">{t}</ins>)}</p><p className="mt-1 text-[14px] text-ink-3">{e.why}{e.check && ". Keep it only if it’s true"}</p></div><button className="btn btn-line btn-sm shrink-0" disabled={!!busy} onClick={() => run([e.id])}>Fix</button></li>)}</ul>
       {error && <div className="mt-4"><Notice tone="bad">{error}</Notice></div>}</div>
   );
 }

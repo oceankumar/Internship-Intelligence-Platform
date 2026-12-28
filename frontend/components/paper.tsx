@@ -11,7 +11,7 @@ export function Paper({ text, edits = [], kept, onToggle, template = "modern" }:
   const body = (raw: string, t: string) => {
     const e = byLine.get(raw); if (!e || !kept) return t;
     if (!kept.has(e.id)) return t;
-    return diff(t, e.after.slice(Math.max(0, raw.indexOf(t)))).map(([s, k], i) => k === "same" ? s : k === "out" ? <del key={i} className="text-miss decoration-1">{s}</del> : <ins key={i} className="hl no-underline">{s}</ins>);
+    return diff(t, e.after.slice(Math.max(0, raw.indexOf(t)))).map(([s, k], i) => k === "same" ? s : k === "out" ? <del key={i} className="mr-1 text-miss decoration-1">{s}</del> : <ins key={i} className="hl no-underline">{s}</ins>);
   };
   const tools = (raw: string) => { const e = byLine.get(raw); if (!e || !kept || !onToggle) return null; const on = kept.has(e.id);
     return <button type="button" onClick={() => onToggle(e.id)} aria-pressed={on} aria-label={`${on ? "Dismiss" : "Keep"} this edit: ${e.why}`} className={`ml-2 inline-grid size-6 translate-y-1 place-items-center rounded-full border align-baseline ${on ? "border-ink bg-ink text-paper" : "border-line-2 text-ink-3"}`}>{on ? <Check size={13} /> : <X size={13} />}</button>; };

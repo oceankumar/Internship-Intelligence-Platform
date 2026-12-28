@@ -68,7 +68,7 @@ function Inner() {
   };
   const addOwn = (s: string) => { const mine = [...own, s]; setOwn(mine); go(job.current, mine); };
   return (
-    <Page wide title={`Tailored for ${data.job?.company || "this job"}`} lead={<>{data.job?.title}. {data.edits.length ? `${data.edits.length} edits in ${(ms / 1000).toFixed(1)} s.` : "Your resume already says what this job asks for."}</>} actions={<button className="btn btn-quiet" onClick={() => { setData(null); setOwn([]); setNote(""); }}>Another job</button>}>
+    <Page wide title={`Tailored for ${data.job?.company || "this job"}`} lead={<>{data.job?.title}. {data.edits.length ? `${data.edits.length} ${data.edits.length === 1 ? "edit" : "edits"}${ms > 150 ? ` in ${(ms / 1000).toFixed(1)} s` : ""}.` : "Your resume already says what this job asks for."}</>} actions={<button className="btn btn-quiet" onClick={() => { setData(null); setOwn([]); setNote(""); }}>Another job</button>}>
       <div className="grid gap-10 lg:grid-cols-[1fr_360px] lg:gap-14">
         <Paper text={data.text} edits={data.edits} kept={kept} template={template} onToggle={(e) => setKept((k) => { const n = new Set(k); if (n.has(e)) n.delete(e); else n.add(e); return n; })} />
         <aside className="h-fit lg:sticky lg:top-20">

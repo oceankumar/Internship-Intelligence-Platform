@@ -20,11 +20,21 @@ export function save(name: string, data: BlobPart, type: string) {
 const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 export const isWord = (o: Original | null): o is Original => Boolean(o && /\.docx$/i.test(o.name));
 
+async function wordFile(original: Original, edits: { before: string; after: string }[]): Promise<ArrayBuffer> {
+  let raw = ""; const b = new Uint8Array(original.bytes); for (let i = 0; i < b.length; i += 8192) raw += String.fromCharCode(...b.subarray(i, i + 8192));
+  return ask({ file: btoa(raw), edits: edits.map(({ before, after }) => ({ before, after })) });
+}
+async function ask(body: unknown): Promise<ArrayBuffer> {
+  const r = await fetch("/api/docx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json().catch(() => null))?.error || "The file couldn't be made. Try again.");
+  return r.arrayBuffer();
+}
+/** Accepted fixes go into the stored Word file too, so later downloads include them. */
+export async function fixOriginal(edits: { before: string; after: string }[]) {
+  const original = await getOriginal(); if (isWord(original)) await keepOriginal({ name: original.name, bytes: await wordFile(original, edits) });
+}
+
 /** Word download: their own file with only the words changed when we have it, a clean one otherwise. */
 export async function downloadWord(name: string, text: string, edits: { before: string; after: string }[], original: Original | null) {
-  let file = "";
-  if (isWord(original)) { let s = ""; const b = new Uint8Array(original.bytes); for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); file = btoa(s); }
-  const r = await fetch("/api/docx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(file ? { file, edits: edits.map(({ before, after }) => ({ before, after })) } : { text }) });
-  if (!r.ok) throw new Error((await r.json().catch(() => null))?.error || "The file couldn't be made. Try again.");
-  save(name, await r.arrayBuffer(), WORD);
+  save(name, isWord(original) ? await wordFile(original, edits) : await ask({ text }), WORD);
 }
