@@ -10,6 +10,12 @@ const NAV = [
   { href: "/ats", label: "ATS score", short: "Score", icon: FileText }, { href: "/tracker", label: "Tracker", short: "Tracker", icon: KanbanSquare },
 ];
 
+const FOOT: [string, [string, string][]][] = [
+  ["Product", [["/matches", "Find jobs"], ["/tailor", "Tailor a resume"], ["/copilot", "Auto-apply copilot"], ["/ats", "ATS score"]]],
+  ["Tools", [["/builder", "Resume builder"], ["/job-check", "Is this job real?"], ["/tracker", "Application tracker"], ["/market", "What employers ask for"]]],
+  ["About", [["/how-it-works", "How it works"], ["/privacy", "Privacy"], ["/#faq", "Questions"]]],
+];
+
 function Theme() {
   const [theme, setTheme] = useState<string>();
   useEffect(() => setTheme(document.documentElement.dataset.theme), []);
@@ -39,11 +45,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main id="main" className="flex-1">{children}</main>
-      <footer className={`mt-24 px-5 pb-28 text-center lg:pb-12 ${path === "/matches" ? "lg:hidden" : ""}`}>
-        <div className="mx-auto max-w-[656px] border-t border-line pt-12">
-          <p className="flex items-center justify-center gap-[0.3em] text-[21px] font-bold tracking-[-0.02em]">Made with <Heart size={19} fill="currentColor" className="text-miss" aria-label="love" role="img" /> by <a href="https://github.com/oceankumar" target="_blank" rel="noopener"><span className="hl">Ocean</span></a></p>
-          <p className="mt-2 text-ink-3">For anyone tired of applying to jobs that never fit.</p>
-          <a href="https://github.com/oceankumar/Internship-Intelligence-Platform" target="_blank" rel="noopener" className="btn btn-line btn-sm mt-10"><Github size={16} />InternAI is open source</a>
+      <footer className={`mt-24 border-t border-line px-5 pb-28 pt-14 sm:px-8 lg:pb-12 ${path === "/matches" ? "lg:hidden" : ""}`}>
+        <div className="mx-auto max-w-[1180px]">
+          <div className="grid gap-10 sm:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div><p className="text-[21px] font-extrabold tracking-tight">Intern<span className="hl">AI</span></p><p className="mt-2 max-w-[30ch] text-ink-3">Find the job, tailor the resume, fill the form.</p></div>
+            {FOOT.map(([title, links]) => <nav key={title} aria-label={title}><p className="mb-3 font-semibold">{title}</p><ul className="grid gap-2">{links.map(([href, label]) => <li key={href}><Link className="text-ink-2 hover:text-ink" href={href}>{label}</Link></li>)}</ul></nav>)}
+          </div>
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-7"><p className="flex items-center gap-[0.35em] font-semibold">Made with <Heart size={16} fill="currentColor" className="text-miss" aria-label="love" role="img" /> by <a href="https://github.com/oceankumar" target="_blank" rel="noopener"><span className="hl">Ocean</span></a></p><a href="https://github.com/oceankumar/Internship-Intelligence-Platform" target="_blank" rel="noopener" className="btn btn-line btn-sm"><Github size={16} />InternAI is open source</a></div>
         </div>
       </footer>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
